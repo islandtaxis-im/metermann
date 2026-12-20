@@ -1,0 +1,38 @@
+The Meter Mann keeps your vehicle maintenance records on your phone. It is made on the Isle of Man for taxi and private hire operators, and for operators of goods vehicles licensed by the Road Transport Licensing Committee (RTLC). The checklists follow the RTLC's published Guide to Maintaining Roadworthiness.
+
+IMPORTANT: The Meter Mann is an independent app made by Island Taxis Limited. It is not run by, endorsed by or connected with the Isle of Man Government or the RTLC, and it does not represent them. For official information, always go to the RTLC's own pages on gov.im (links below).
+
+No more notepads and ring binders. Everything is in one place, ready when it's asked for.
+
+WHAT YOU CAN DO
+• Daily checks: walk round the vehicle before you drive and tick off each item.
+• Defect reports: record anything wrong in service, what was done and when it was put right.
+• Safety inspections: fill in each inspection item by item, following the RTLC guide.
+• Work done: log services, repairs, tyres and wheel nut re-torques, with photos of receipts and parts.
+• History: see every record for every vehicle, kept for the period the RTLC guides ask for.
+• Inspection reports: make a PDF of any vehicle's records to send or print.
+
+REMINDERS
+Get a phone reminder before safety inspections, the annual test, plate or disc renewal, insurance renewal, services and planned repairs are due. You choose how far ahead: four weeks, two weeks, one week or on the day.
+
+YOUR RECORDS STAY ON YOUR PHONE
+There's no account and no log-in, and no tracking. Your records are stored only on your phone and are never sent to us or to anyone else. Back them up to a file whenever you like.
+
+FREE, WITH LOCAL ADVERTS
+The Meter Mann is free. It's paid for by adverts from local Isle of Man businesses. The adverts are never chosen using anything about you.
+
+TRY IT FIRST
+Open the app and tap "Try it with sample vehicles" to see how it works, then clear the samples and set up your own vehicles in a couple of minutes.
+
+WHERE THE GOVERNMENT INFORMATION COMES FROM
+The checklists and record-keeping in the app are based on these official Isle of Man Government publications:
+• Road Transport Licensing Committee (RTLC): https://www.gov.im/rtlc
+• RTLC Guide to Maintaining Roadworthiness: Taxis and Private Hire Cars: https://www.gov.im/media/documents/rtlc/documents-library/regulations/guidetomaintainingroadworthiness.pdf
+• Goods vehicle maintenance guide ("Keeping your Goods Vehicles Roadworthy"), on the RTLC page: https://www.gov.im/media/documents/rtlc/goods-vehicle-operator/gv-application-forms/goods-vehicles-maintenance-guide-v20.pdf
+• RTLC information for taxi and private hire (PPV) operators: https://www.gov.im/about-the-government/offices/road-transport-licensing-committee/ppv-drivers-operators
+• RTLC information for goods vehicle operators: https://www.gov.im/about-the-government/offices/road-transport-licensing-committee/goods-vehicle-operator
+If anything in the app differs from the RTLC's current guidance, the RTLC's guidance is what counts.
+
+The Meter Mann is published by Island Taxis Limited, Kirk Michael, Isle of Man. It is built around RTLC guidance but does not replace it. You remain responsible for your vehicles' roadworthiness and for checking current RTLC requirements.
+
+Questions or suggestions: info@islandtaxis.im
