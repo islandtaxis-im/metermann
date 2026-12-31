@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<title>The Meter Mann Weather</title>
+<meta name="claude:search" content="A five-day Isle of Man weather app from The Meter Mann. It shows today's forecast over a drawn Manx landscape with a yellow taxi, with high and low tide, sunrise and sunset, then the next four days with the same, opening for wind, rain, visibility and sea conditions. Navy and taxi yellow, made for phones. Weather forecast, weather app.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Clear five-day weather, tide times, sunrise and sunset for the Isle of Man.">
+<meta name="theme-color" content="#0d2444">
+<!--pwa--><link rel="canonical" href="https://weather.islandtaxis.im/"><meta property="og:type" content="website"><meta property="og:url" content="https://weather.islandtaxis.im/"><meta property="og:title" content="The Meter Mann Weather: Isle of Man"><meta property="og:description" content="Free five-day Isle of Man weather, tide times, sunrise and sunset, all on one page."><meta property="og:image" content="https://weather.islandtaxis.im/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><!--/pwa-->
+<style>
+@font-face{font-family:Overpass;src:url(overpass.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a1a31);--ink:light-dark(#10233f,#eef3fa);--soft:light-dark(#4a5b75,#b3c1d6);--line:light-dark(#d9e0ea,#26395a);--y:#ffc91f;--navy:#0d2444;--link:light-dark(#0b4fa8,#ffd75a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Overpass,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,dl,dd{margin:0}a{color:var(--link)}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.w{max-width:680px;margin:auto;padding-inline:18px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.hero{position:relative;color:#fff;background:var(--sky,#1d4c86);overflow:hidden;min-height:530px}
+.hero .w{position:relative;z-index:1;padding-block:14px 262px}
+.fight{animation:fight 1.7s ease-in-out infinite}.hard{animation-duration:1.1s}@keyframes fight{0%,100%{transform:translate(0,0) rotate(0)}22%{transform:translate(calc(var(--b)*5px),-.8px) rotate(calc(var(--b)*1.6deg))}45%{transform:translate(calc(var(--b)*9px),0) rotate(calc(var(--b)*.4deg))}60%{transform:translate(calc(var(--b)*7px),-1px) rotate(calc(var(--b)*2.2deg))}80%{transform:translate(calc(var(--b)*2px),0) rotate(0)}}
+.fight,.sway,.spin{transform-box:fill-box;transform-origin:50% 100%}.spin{transform-origin:50% 50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(1turn)}}
+.sway{transform-box:view-box;transform-origin:0 0;animation:sway 1.3s ease-in-out infinite alternate}@keyframes sway{to{transform:rotate(var(--a))}}.scud{animation:scud 9s ease-in-out infinite alternate}@keyframes scud{from{transform:translateX(-7px)}to{transform:translateX(9px)}}
+.scene{position:absolute;pointer-events:none;inset:auto 0 0;width:100%;height:100%}
+header{display:flex;align-items:center;gap:10px;font-weight:700}header svg{width:52px;height:34px;flex:none}header span{flex:1;line-height:1.15}.getit{font:800 16px Overpass,system-ui,sans-serif;min-height:44px;padding:4px 16px;border:0;border-radius:22px;background:var(--y);color:#10233f;margin:0;flex:none;cursor:pointer;white-space:nowrap}
+#tip{background:var(--navy);color:#fff;font-size:15px}#tip p{padding-block:9px}
+#day{font-size:18px;font-weight:600;margin-top:20px}
+.big{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.big b{font-size:108px;line-height:1.05;font-weight:800;letter-spacing:-.04em}.big span{font-size:17px;line-height:1.4}
+h1{font-size:32px;line-height:1.1;font-weight:800;text-wrap:balance}
+#now{margin-top:8px}
+.heads{background:var(--y);color:#10233f;font-weight:700}.heads p{padding-block:12px}
+</style></head><body>
+<div id="tip" role="status" hidden><p class="w"></p></div>
+<main>
+<section class="hero" id="hero"><div class="w">
+<header><svg viewBox="0 0 52 34" aria-hidden="true"><path d="M8 3h36l6 23H2z" fill="#ffc91f"/><path d="M0 26h52v5H0z" fill="#fff"/><text x="26" y="21.5" text-anchor="middle" font-size="16" font-weight="900" fill="#0d2444" font-family="Overpass,sans-serif">MM</text></svg><span>The Meter Mann Weather</span><button class="getit" id="get1" hidden>Get the app</button></header>
+<p id="day">Isle of Man</p><div id="top" aria-live="polite"><h1>Getting the forecast…</h1></div>
+</div><svg class="scene" id="scene" viewBox="0 0 400 530" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg><canvas class="scene" id="fx" aria-hidden="true"></canvas></section>
+<div class="heads" id="heads" hidden><p class="w"></p></div>
+<style>
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-block:20px 16px}.facts dt,.more dt{color:var(--soft);font-size:15px}.facts dd{font-size:20px;font-weight:700;line-height:1.2}.facts small{display:block;font-size:14px;font-weight:400;line-height:1.35;color:var(--soft);margin-top:3px}
+.at{font-size:15px;color:var(--soft);margin:-6px 0 16px}.say{padding-bottom:16px}
+.tide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px;border-top:1px solid var(--line);padding-block:16px 18px}.tide dt{color:var(--soft);font-size:15px;display:flex;align-items:center;gap:7px}.tide dt svg{width:20px;height:20px;flex:none}.tide dd{font-size:20px;font-weight:700;line-height:1.3}.tide i{font-style:normal;font-weight:400;font-size:15px;color:var(--soft)}
+summary .tide{grid-column:1/-1;border:0;padding:0;gap:6px 12px}summary .tide div{display:flex;align-content:flex-start;align-items:flex-start;gap:8px;flex-wrap:wrap;column-gap:8px;row-gap:0}summary .tide dd{font-size:16px}summary .tide dt{font-size:15px}h2{font-size:24px;font-weight:800;margin-top:22px}
+details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:58px minmax(0,1fr) auto 14px;gap:8px 12px;align-items:center;min-height:52px;padding-block:12px}summary::-webkit-details-marker{display:none}
+summary::after{content:"";grid-row:1;grid-column:4;width:9px;height:9px;border:solid var(--soft);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}details[open]>summary::after{transform:rotate(225deg)}
+.plain summary::after{grid-column:2}.plain summary{grid-template-columns:minmax(0,1fr) 14px;font-weight:700}
+summary>svg{width:58px;height:46px}summary h3{font-size:19px;line-height:1.25}summary p{font-size:15px;color:var(--soft);line-height:1.35}
+.t{text-align:right;font-size:27px;font-weight:800;line-height:1.05}.t small{display:block;font-size:15px;font-weight:400;color:var(--soft);margin-top:3px}
+.more{padding-bottom:18px}.more .n{background:var(--y);color:#10233f;font-weight:700;padding:8px 12px;border-radius:6px;margin-bottom:12px}
+.more dl{display:grid;gap:10px;margin-top:12px}
+footer{padding-block:26px 44px;font-size:15px;color:var(--soft)}footer p+p{margin-top:12px}
+button{font:700 17px Overpass,sans-serif;min-height:48px;padding:6px 20px;border:0;border-radius:8px;background:var(--y);color:#10233f;margin-bottom:18px;cursor:pointer}
+@media(min-width:900px){.big b{font-size:132px}h1{font-size:42px}}
+</style>
+<div class="w"><a class="mmad" id="mmad" data-turn="30000" target="_blank" rel="noopener sponsored" hidden></a><div id="body"></div>
+<footer>
+<button id="get2" hidden>Get the free app</button>
+<p><a href="https://weather.gov.im/">Check official weather warnings</a> before a trip on high ground, by the coast or at sea.</p>
+<p id="src"></p>
+<p>Tide times and heights are our own predictions for Port Erin. Other harbours can be earlier or later, with different heights, and strong wind or air pressure can change them. Don’t use them for navigation. Based on British Oceanographic Data Centre tide gauge records, from <a href="https://www.seanoe.org/data/00980/109129/">TICON-4</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</p>
+<p>Contains public sector information licensed under the <a href="https://www.gov.im/about-this-site/open-government-licence">Isle of Man Open Government Licence</a>. The Meter Mann Weather is independent and isn’t made or endorsed by the Isle of Man Government. The short headlines, icons and “feels like” figure are ours, worked out from the forecast.</p>
+<p>The sponsor banner counts views and taps. It doesn’t collect anything about you.</p>
+</footer></div>
+</main>
+<!-- Sponsor banner. Shows Meter Mann advertisers from the shared advert system (local-apps-ads). Island Taxis takes a turn too. Keep this block when updating the app. -->
+<style>
+.mmad{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;min-height:64px;padding:8px 12px 8px 8px;border-radius:10px;border:2px solid #ffc91f;background:#fff;color:#10233f!important;text-decoration:none!important;margin:14px 0;line-height:1.25}
+.mmad[hidden]{display:none!important}.mmad img{display:block;width:104px;height:48px;object-fit:contain;background:#fff;border-radius:6px;padding:2px;box-sizing:border-box}
+.mmad b{display:block;font-size:16px;font-weight:700}.mmad span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:14px}.mmad i{align-self:start;font-style:normal;font-size:12px}
+</style>
+<script>
+{
+ const U='https://local-apps-ads.iomtaxis.workers.dev',el=document.getElementById('mmad'),turnMs=+el.dataset.turn||0,seen=new Set();
+ const HOUSE={id:'',advertiser:'Island Taxis',text:'Local taxis, and Digitax taximeters supplied and fitted',link:'https://www.islandtaxis.im/',image:'data:image/webp;base64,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'};
+ const withHouse=l=>l.some(a=>/island taxis|digitax/i.test(a.advertiser||''))?l:[...l,HOUSE];
+ let list=[],n=0,q=[],timer;
+ const keep=l=>Array.isArray(l)?l.filter(a=>a&&a.id&&/^https:\/\//.test(a.link||'')&&/^https:\/\//.test(a.image||'')):[];
+ const send=()=>{if(!q.length)return;const events=q.splice(0);fetch(U+'/events',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({app:'metermann',events}),keepalive:true}).catch(()=>{q.unshift(...events.slice(-50))})};
+ const count=(ad,kind)=>{if(!ad)return;q.push({ad,kind,at:new Date().toISOString()});clearTimeout(timer);timer=setTimeout(send,kind==='tap'?0:4000)};
+ const onScreen=()=>{if(el.hidden||document.hidden)return;const r=el.getBoundingClientRect(),id=el.dataset.ad;if(r.top<innerHeight&&r.bottom>0&&!seen.has(id)){seen.add(id);count(id,'view')}};
+ const show=()=>{const a=list.length?list[n++%list.length]:null;el.hidden=!a;if(!a)return;
+  const im=document.createElement('img'),d=document.createElement('div'),b=document.createElement('b'),s=document.createElement('span'),i=document.createElement('i');
+  im.alt='';im.onerror=()=>{im.style.display='none'};im.src=a.image;b.textContent=a.advertiser||a.headline||'';s.textContent=a.text||a.headline||'';i.textContent='Sponsor';d.append(b,s);
+  el.replaceChildren(im,d,i);el.href=a.link;el.dataset.ad=a.id;new IntersectionObserver((e,o)=>{if(e.some(x=>x.isIntersecting)){o.disconnect();onScreen()}},{threshold:.5}).observe(el)};
+ const load=()=>fetch(U+'/ads?app=metermann',{signal:AbortSignal.timeout?.(8000)}).then(r=>r.ok?r.json():Promise.reject()).then(l=>{l=keep(l);try{localStorage.setItem('mm_ads',JSON.stringify(l))}catch{}const same=JSON.stringify(withHouse(l))===JSON.stringify(list);list=withHouse(l);if(!same){n=Math.floor(Math.random()*list.length);show()}}).catch(()=>{});
+ try{list=keep(JSON.parse(localStorage.getItem('mm_ads')||'[]'))}catch{}
+ list=withHouse(list);n=Math.floor(Math.random()*list.length);show();load();
+ el.addEventListener('click',()=>count(el.dataset.ad,'tap'));
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)send();else{if(list.length>1)show();load()}});
+ if(turnMs)setInterval(()=>{if(!document.hidden&&list.length>1)show()},turnMs);
+}
+</script>
+
+<style>
+[hidden]{display:none!important}
+dialog{border:0;padding:0;width:min(520px,100%);max-width:100%;max-height:100dvh;margin:auto auto 0;border-radius:18px 18px 0 0;background:var(--bg);color:var(--ink);overflow:auto}dialog::backdrop{background:rgba(5,13,31,.72)}
+@media(min-width:600px){dialog{margin:auto;border-radius:18px}}
+.sheet{padding:20px 20px 28px}.sheet .top{display:flex;gap:14px;align-items:center}.sheet .top img{width:60px;height:60px;border-radius:14px}.sheet h2{margin:0;font-size:25px;line-height:1.15}.sheet .top div{flex:1}.sheet .top p{color:var(--soft);font-size:16px}
+#shut{background:none;color:var(--ink);font-size:30px;line-height:1;width:44px;padding:0;margin:0;align-self:flex-start}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:18px 0 4px;padding:4px;border-radius:12px;background:light-dark(#e6ecf4,#1b2d4b)}.tabs button{margin:0;background:none;color:var(--ink);min-height:44px}.tabs [aria-pressed=true]{background:light-dark(#fff,#38507a);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.sheet ol{list-style:none;margin:14px 0 0;padding:0;counter-reset:n;display:grid;gap:16px}.sheet li{counter-increment:n;display:grid;grid-template-columns:36px 1fr;gap:12px;font-size:19px;line-height:1.4}.sheet li::before{content:counter(n);width:36px;height:36px;border-radius:50%;background:var(--navy);color:#fff;font-weight:800;display:grid;place-items:center}:root[data-theme=dark] .sheet li::before{background:#38507a}
+.sheet li small{display:block;font-size:16px;color:var(--soft);margin-top:3px}.k{display:inline-grid;place-items:center;vertical-align:-7px;width:30px;height:30px;border-radius:8px;border:1.5px solid var(--line);background:light-dark(#f4f7fb,#1b2d4b)}.k svg{width:19px;height:19px}
+.go{display:grid;place-items:center;text-align:center;text-decoration:none;width:100%;font:800 20px Overpass,system-ui,sans-serif;min-height:58px;border-radius:12px;background:var(--y);color:#10233f;margin:16px 0 0;border:0}.sheet .alt{background:none;color:var(--link);border:2px solid currentColor;width:100%;margin:12px 0 0}
+.note{margin-top:14px;font-size:17px}#qr{display:block;width:210px;margin:16px auto 8px;border-radius:10px}.mid{text-align:center}
+</style>
+<dialog id="how" aria-labelledby="howh"><div class="sheet"><div class="top"><img src="icon-192.png" alt=""><div><h2 id="howh">Get the free weather app</h2><p>No app store and no sign-up needed.</p></div><button id="shut" aria-label="Close">&times;</button></div>
+<div class="tabs" id="tabs"><button data-p="ios">iPhone</button><button data-p="android">Android</button></div><div id="steps" aria-live="polite"></div></div></dialog>
+<template id="qrt"><svg id="qr" viewBox="-3 -3 35 35" role="img" aria-label="QR code for weather.islandtaxis.im/get" shape-rendering="crispEdges"><path d="M-3-3h35v35h-35z" fill="#fff"/><path d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM9 0h1v1h-1zM10 0h1v1h-1zM14 0h1v1h-1zM19 0h1v1h-1zM22 0h1v1h-1zM23 0h1v1h-1zM24 0h1v1h-1zM25 0h1v1h-1zM26 0h1v1h-1zM27 0h1v1h-1zM28 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM10 1h1v1h-1zM16 1h1v1h-1zM17 1h1v1h-1zM18 1h1v1h-1zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM9 2h1v1h-1zM10 2h1v1h-1zM11 2h1v1h-1zM14 2h1v1h-1zM15 2h1v1h-1zM17 2h1v1h-1zM18 2h1v1h-1zM20 2h1v1h-1zM22 2h1v1h-1zM24 2h1v1h-1zM25 2h1v1h-1zM26 2h1v1h-1zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM10 3h1v1h-1zM13 3h1v1h-1zM18 3h1v1h-1zM19 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM25 3h1v1h-1zM26 3h1v1h-1zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM12 4h1v1h-1zM18 4h1v1h-1zM22 4h1v1h-1zM24 4h1v1h-1zM25 4h1v1h-1zM26 4h1v1h-1zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM9 5h1v1h-1zM12 5h1v1h-1zM15 5h1v1h-1zM19 5h1v1h-1zM20 5h1v1h-1zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM23 6h1v1h-1zM24 6h1v1h-1zM25 6h1v1h-1zM26 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM10 7h1v1h-1zM13 7h1v1h-1zM15 7h1v1h-1zM16 7h1v1h-1zM17 7h1v1h-1zM18 7h1v1h-1zM19 7h1v1h-1zM20 7h1v1h-1zM0 8h1v1h-1zM3 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM8 8h1v1h-1zM9 8h1v1h-1zM10 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM19 8h1v1h-1zM21 8h1v1h-1zM23 8h1v1h-1zM4 9h1v1h-1zM8 9h1v1h-1zM9 9h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM13 9h1v1h-1zM15 9h1v1h-1zM18 9h1v1h-1zM20 9h1v1h-1zM21 9h1v1h-1zM22 9h1v1h-1zM25 9h1v1h-1zM28 9h1v1h-1zM1 10h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM12 10h1v1h-1zM13 10h1v1h-1zM14 10h1v1h-1zM18 10h1v1h-1zM19 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM25 10h1v1h-1zM26 10h1v1h-1zM27 10h1v1h-1zM0 11h1v1h-1zM2 11h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM8 11h1v1h-1zM11 11h1v1h-1zM13 11h1v1h-1zM15 11h1v1h-1zM16 11h1v1h-1zM19 11h1v1h-1zM20 11h1v1h-1zM21 11h1v1h-1zM23 11h1v1h-1zM26 11h1v1h-1zM27 11h1v1h-1zM0 12h1v1h-1zM4 12h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1zM7 12h1v1h-1zM9 12h1v1h-1zM12 12h1v1h-1zM14 12h1v1h-1zM17 12h1v1h-1zM20 12h1v1h-1zM21 12h1v1h-1zM22 12h1v1h-1zM23 12h1v1h-1zM25 12h1v1h-1zM27 12h1v1h-1zM28 12h1v1h-1zM0 13h1v1h-1zM2 13h1v1h-1zM8 13h1v1h-1zM11 13h1v1h-1zM12 13h1v1h-1zM13 13h1v1h-1zM14 13h1v1h-1zM19 13h1v1h-1zM20 13h1v1h-1zM21 13h1v1h-1zM0 14h1v1h-1zM6 14h1v1h-1zM7 14h1v1h-1zM10 14h1v1h-1zM12 14h1v1h-1zM13 14h1v1h-1zM14 14h1v1h-1zM17 14h1v1h-1zM18 14h1v1h-1zM21 14h1v1h-1zM22 14h1v1h-1zM24 14h1v1h-1zM25 14h1v1h-1zM26 14h1v1h-1zM27 14h1v1h-1zM28 14h1v1h-1zM0 15h1v1h-1zM2 15h1v1h-1zM3 15h1v1h-1zM5 15h1v1h-1zM8 15h1v1h-1zM9 15h1v1h-1zM15 15h1v1h-1zM16 15h1v1h-1zM17 15h1v1h-1zM18 15h1v1h-1zM19 15h1v1h-1zM20 15h1v1h-1zM23 15h1v1h-1zM25 15h1v1h-1zM27 15h1v1h-1zM0 16h1v1h-1zM1 16h1v1h-1zM3 16h1v1h-1zM4 16h1v1h-1zM6 16h1v1h-1zM8 16h1v1h-1zM10 16h1v1h-1zM13 16h1v1h-1zM17 16h1v1h-1zM20 16h1v1h-1zM21 16h1v1h-1zM27 16h1v1h-1zM1 17h1v1h-1zM3 17h1v1h-1zM4 17h1v1h-1zM5 17h1v1h-1zM7 17h1v1h-1zM9 17h1v1h-1zM13 17h1v1h-1zM14 17h1v1h-1zM16 17h1v1h-1zM18 17h1v1h-1zM22 17h1v1h-1zM23 17h1v1h-1zM25 17h1v1h-1zM28 17h1v1h-1zM0 18h1v1h-1zM5 18h1v1h-1zM6 18h1v1h-1zM9 18h1v1h-1zM10 18h1v1h-1zM12 18h1v1h-1zM14 18h1v1h-1zM17 18h1v1h-1zM18 18h1v1h-1zM22 18h1v1h-1zM23 18h1v1h-1zM24 18h1v1h-1zM27 18h1v1h-1zM28 18h1v1h-1zM3 19h1v1h-1zM7 19h1v1h-1zM8 19h1v1h-1zM9 19h1v1h-1zM10 19h1v1h-1zM11 19h1v1h-1zM14 19h1v1h-1zM17 19h1v1h-1zM18 19h1v1h-1zM19 19h1v1h-1zM21 19h1v1h-1zM27 19h1v1h-1zM28 19h1v1h-1zM0 20h1v1h-1zM2 20h1v1h-1zM5 20h1v1h-1zM6 20h1v1h-1zM7 20h1v1h-1zM9 20h1v1h-1zM10 20h1v1h-1zM11 20h1v1h-1zM12 20h1v1h-1zM16 20h1v1h-1zM18 20h1v1h-1zM20 20h1v1h-1zM21 20h1v1h-1zM22 20h1v1h-1zM23 20h1v1h-1zM24 20h1v1h-1zM26 20h1v1h-1zM8 21h1v1h-1zM10 21h1v1h-1zM11 21h1v1h-1zM12 21h1v1h-1zM14 21h1v1h-1zM16 21h1v1h-1zM20 21h1v1h-1zM24 21h1v1h-1zM26 21h1v1h-1zM27 21h1v1h-1zM28 21h1v1h-1zM0 22h1v1h-1zM1 22h1v1h-1zM2 22h1v1h-1zM3 22h1v1h-1zM4 22h1v1h-1zM5 22h1v1h-1zM6 22h1v1h-1zM16 22h1v1h-1zM17 22h1v1h-1zM20 22h1v1h-1zM22 22h1v1h-1zM24 22h1v1h-1zM27 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM8 23h1v1h-1zM9 23h1v1h-1zM10 23h1v1h-1zM11 23h1v1h-1zM12 23h1v1h-1zM14 23h1v1h-1zM16 23h1v1h-1zM20 23h1v1h-1zM24 23h1v1h-1zM25 23h1v1h-1zM26 23h1v1h-1zM27 23h1v1h-1zM28 23h1v1h-1zM0 24h1v1h-1zM2 24h1v1h-1zM3 24h1v1h-1zM4 24h1v1h-1zM6 24h1v1h-1zM9 24h1v1h-1zM10 24h1v1h-1zM15 24h1v1h-1zM16 24h1v1h-1zM17 24h1v1h-1zM20 24h1v1h-1zM21 24h1v1h-1zM22 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1zM28 24h1v1h-1zM0 25h1v1h-1zM2 25h1v1h-1zM3 25h1v1h-1zM4 25h1v1h-1zM6 25h1v1h-1zM8 25h1v1h-1zM9 25h1v1h-1zM11 25h1v1h-1zM12 25h1v1h-1zM16 25h1v1h-1zM19 25h1v1h-1zM21 25h1v1h-1zM22 25h1v1h-1zM23 25h1v1h-1zM24 25h1v1h-1zM25 25h1v1h-1zM26 25h1v1h-1zM27 25h1v1h-1zM0 26h1v1h-1zM2 26h1v1h-1zM3 26h1v1h-1zM4 26h1v1h-1zM6 26h1v1h-1zM9 26h1v1h-1zM17 26h1v1h-1zM18 26h1v1h-1zM20 26h1v1h-1zM24 26h1v1h-1zM25 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM9 27h1v1h-1zM12 27h1v1h-1zM14 27h1v1h-1zM15 27h1v1h-1zM16 27h1v1h-1zM17 27h1v1h-1zM18 27h1v1h-1zM19 27h1v1h-1zM20 27h1v1h-1zM22 27h1v1h-1zM24 27h1v1h-1zM27 27h1v1h-1zM0 28h1v1h-1zM1 28h1v1h-1zM2 28h1v1h-1zM3 28h1v1h-1zM4 28h1v1h-1zM5 28h1v1h-1zM6 28h1v1h-1zM8 28h1v1h-1zM9 28h1v1h-1zM14 28h1v1h-1zM15 28h1v1h-1zM17 28h1v1h-1zM20 28h1v1h-1zM22 28h1v1h-1zM23 28h1v1h-1zM24 28h1v1h-1zM27 28h1v1h-1z" fill="#0d2444"/></svg></template>
+<script id="snap" type="application/json">null</script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),SNAP=JSON.parse($('snap').textContent),KEY='mmw-last';
+const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Isle_of_Man',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const D=s=>new Date(s+'T12:00:00Z'),fmt=(s,o)=>new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',...o}).format(D(s)),gap=(a,b)=>Math.round((D(a)-D(b))/864e5);
+const LABEL={'sunny':'Sunny','clear-sky':'Clear','clear-sky-night':'Clear','sunny-intervals':'Sunny spells','sunny-spells':'Sunny spells','partly-cloudy-sky-night':'Some cloud','white-cloud':'Cloudy','grey-cloud':'Grey and cloudy','isolated-showers':'The odd shower','scattered-showers':'Showers','light-rain-showers':'Light showers','heavy-rain-showers':'Heavy showers','light-rain':'Light rain','heavy-rain':'Heavy rain','rain-night':'Rain','becoming-rain':'Rain later','light-hail-showers':'Hail showers','light-snow-showers':'Snow showers','heavy-snow-showers':'Heavy snow showers','light-snow':'Light snow','heavy-snow':'Heavy snow'};
+// No icon in the backup feed, so pick one from the forecaster's words
+const guess=t=>/showers (will be )?wintry|wintry showers/i.test(t)?'light-hail-showers':/snow/i.test(t)&&!/hill|high ground/i.test(t)?'light-snow-showers':/heavy rain/i.test(t)?'heavy-rain':/shower/i.test(t)?'scattered-showers':/\brain\b|drizzle/i.test(t)?'light-rain':/fog|mist/i.test(t)?'fog':/sunny (spell|interval)|variable/i.test(t)?'sunny-intervals':/sun/i.test(t)?'sunny':'white-cloud';
+const kind=d=>d.icon||guess(d.text);
+const sky=k=>({snow:/snow|sleet/.test(k),hail:/hail/.test(k),wet:/rain|shower|drizzle/.test(k)&&!/snow|hail/.test(k),heavy:/heavy/.test(k),fog:/fog|mist/.test(k),sun:/sun|clear|partly|shower|becoming/.test(k),cloud:!/^(sunny|clear)/.test(k)||/interval|spell/.test(k)});
+const windWord=m=>m==null?'':m>=39?'gale force wind':m>=25?'strong wind':m>=19?'windy':m>=13?'breezy':'light wind';
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const head=d=>{const k=kind(d);let w=LABEL[k]||cap(k.replace(/-/g,' '));if(/hail/.test(k)&&/wintry/i.test(d.text+d.note))w='Wintry showers';return [w,windWord(d.mph)].filter(Boolean).join(', ')};
+const gust=d=>{const g=[...d.wind.matchAll(/gusts?[^\d]{0,20}(\d+)(?:\s*[-–]\s*(\d+))?/gi)].map(m=>+(m[2]||m[1]));return g.length?Math.max(...g):0};
+const rain=d=>{const n=(d.rain.match(/[\d.]+/g)||[]).map(Number),m=Math.max(...n);if(!n.length)return[d.rain||'Not given',''];const mm=d.rain.replace('-',' to ')+' mm';return m===0?['None expected','']:m<=2?['A little',mm]:m<=10?['Wet at times',mm]:['Very wet',mm]};
+const feels=(t,m)=>{if(m==null||t>10||m<4)return null;const v=(m*1.609)**.16,f=Math.round(13.12+.6215*t-11.37*v+.3965*t*v);return f<t?f:null};
+const heads=d=>{const n=[d.warn,d.note].filter(Boolean).join(' ');return (n+(/hill fog/i.test(d.vis)&&!/fog/i.test(n)?' Hill fog at times.':'')).trim()};
+const cloud=(x,y,s,f)=>`<g transform="translate(${x} ${y}) scale(${s})" fill="${f}"><circle cx="17" cy="24" r="12"/><circle cx="33" cy="16" r="16"/><circle cx="51" cy="23" r="13"/><rect x="6" y="22" width="57" height="14" rx="7"/></g>`;
+const icon=k=>{const s=sky(k);let o='';
+ if(s.sun)o+=`<g transform="translate(${s.cloud?40:29} ${s.cloud?15:23})"><circle r="${s.cloud?9:12}" fill="#ffc91f"/>${[0,45,90,135,180,225,270,315].map(a=>`<path d="M0 ${s.cloud?-12:-16}v-4" stroke="#ffc91f" stroke-width="3" stroke-linecap="round" transform="rotate(${a})"/>`).join('')}</g>`;
+ if(s.cloud)o+=cloud(2,s.wet||s.snow||s.hail?6:10,.72,s.heavy||/grey/.test(k)?'#6f819c':'#a9b8cd');
+ if(s.wet)o+=[14,24,34].map(x=>`<path d="M${x} 36l-3 ${s.heavy?9:6}" stroke="#2f86e0" stroke-width="3" stroke-linecap="round"/>`).join('');
+ if(s.snow||s.hail)o+=[13,24,35].map((x,i)=>`<circle cx="${x}" cy="${i%2?42:38}" r="2.6" fill="#5aa9ee"/>`).join('');
+ if(s.fog)o+='<path d="M8 39h38M13 44h30" stroke="#a9b8cd" stroke-width="3" stroke-linecap="round"/>';
+ return `<svg viewBox="0 0 58 46" aria-hidden="true">${o}</svg>`};
+// ---- The picture: drawn from today's forecast, with the moving weather on a canvas over it ----
+const isoTime=()=>new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Isle_of_Man',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());
+const isNight=d=>{if(SNAP||!d.rise||!d.set||d.date!==today())return false;const t=isoTime();return t<d.rise||t>=d.set};
+const look=d=>{const k=kind(d),s=sky(k),words=(d.text+' '+d.vis).replace(/hill fog/gi,''),wintry=/wintry|snow|sleet/i.test(d.text+d.note);
+ const blow=Math.max(d.mph||0,gust(d)*.7);
+ return {...s,wind:blow,from:/east/.test(d.dir)?1:-1,fogged:s.fog||/very poor/i.test(d.vis)?1:/\bfog\b|foggy/i.test(words)?.5:0,hillfog:/hill fog/i.test(d.vis+d.text),
+  white:s.snow?(s.heavy?3:2):wintry&&(s.hail||s.wet)?1:0,night:isNight(d),dull:s.cloud&&!s.sun||s.heavy||s.fog}};
+const branch=(x,y,s,r)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})" stroke="#6b4a2f" stroke-linecap="round" fill="none"><path d="M-30 0Q-8-5 30 2" stroke-width="5"/><path d="M-8-3-18-14M6-2 16-13M14 0 26 10M-16-1-24 9" stroke-width="3"/><g fill="#3f8f45" stroke="none"><ellipse cx="-20" cy="-16" rx="6" ry="3.500"/><ellipse cx="18" cy="-15" rx="6" ry="3.500"/><ellipse cx="29" cy="12" rx="6" ry="3.500"/><ellipse cx="-26" cy="11" rx="5" ry="3"/><ellipse cx="33" cy="1" rx="6" ry="3.500"/></g></g>`;
+const scene=d=>{const s=look(d),w=[],W=Math.max(400,Math.round(innerWidth*530/$('hero').offsetHeight)),q=W/400,far=W>700,F=s.fogged,N=s.night,strong=s.wind>=25,gale=s.wind>=39;
+ $('scene').setAttribute('viewBox',`0 0 ${W} 530`);
+ $('hero').style.setProperty('--sky',N?(s.dull||F?'linear-gradient(#0a1424,#27364c 80%)':'linear-gradient(#050d1f,#1b3a6b 80%)'):F===1?'linear-gradient(#4b5763,#5f6c78 50%,#aab5bf 74%)':s.dull?'linear-gradient(#26384f,#5a708b 78%)':s.cloud?'linear-gradient(#143a6b,#3f7fbd 78%)':'linear-gradient(#0f4c9c,#4d9fe0 78%)');
+ if(N&&!s.dull&&!F)for(let i=0;i<34*q;i++)w.push(`<circle cx="${(i*97+13)%W}" cy="${(i*61)%360+4}" r="${i%4?.9:1.5}" fill="#fff" opacity="${i%3?.5:.85}"/>`);
+ if(N&&(s.sun||!s.cloud)&&F<1)w.push(`<g transform="translate(${W-82} 320)"><circle r="42" fill="#fff" opacity=".1"/><circle r="27" fill="#f4f1dc"/><circle cx="-8" cy="-7" r="5" fill="#dcd8bd"/><circle cx="9" cy="6" r="7" fill="#dcd8bd"/><circle cx="7" cy="-13" r="3" fill="#dcd8bd"/></g>`);
+ else if(s.sun&&F<1)w.push(`<g transform="translate(${W-82} 320)" fill="#ffc91f"><circle r="43" opacity=".22"/><circle r="33"/></g>`);
+ if(s.cloud&&F<1){const c=N?['#46566f','#37465d','#46566f']:s.dull?['#8496ac','#73869e','#8496ac']:['#e6eef8','#b9cfe8','#d3e2f3'];w.push(`<g class="${strong?'scud':''}">`,cloud(W-114,316,1.45,c[0]),cloud(24,306,1,c[1]),cloud(168,296,.8,c[2]),far?cloud(W*.62,270,1.3,c[1]):'','</g>')}
+ const hill=[s.white>1?'#dce6ef':'#3c6b6b',s.white>2?'#e9f0f6':s.white>1?'#a9c4b4':'#2f7a4c',s.white>2?'#f7fafc':s.white>1?'#7fae88':'#3f9150'],see=F===1?[.12,.3,.6]:F?[.5,.75,1]:[1,1,1];
+ w.push(`<g transform="scale(${q} 1)"><path opacity="${see[0]}" d="M0 420 46 388 96 402 168 350 214 340 262 366 316 356 400 404V530H0z" fill="${hill[0]}"/>`);
+ if(s.white===1)w.push('<path d="M140 371 168 350 214 340 262 366 316 356 346 373 318 370 300 377 262 380 236 366 212 372 190 362 168 374z" fill="#edf3f8"/>');
+ w.push(`<path opacity="${see[1]}" d="M0 446 70 412 150 424 236 394 310 420 400 398V530H0z" fill="${hill[1]}"/><path opacity="${see[2]}" d="M0 468C90 436 190 470 400 436V530H0z" fill="${hill[2]}"/></g>`);
+ // house and tree
+ w.push(`<g opacity="${F===1?.45:1}"><path d="M40 459v-14h20v14zM62 459v-10h14v10z" fill="${s.white>1?'#e8d3a6':'#fff'}"/><path d="M38 446l12-10 12 10z" fill="${s.white>1?'#fff':'#e9edf3'}" ${s.white>1?'stroke="#c4d0dc" stroke-width="1"':''}/><path d="M47 459v-7h6v7z" fill="#0d2444"/><path d="M66 452h6v4h-6z" fill="${N||F?'#ffd75a':'#8fb4d8'}"/>`);
+ w.push('</g>');
+ // trees bend over with the wind
+ const bend=-s.from*Math.min(Math.max(s.wind-9,0)/32,1),leaf=s.white>1?['#eef4f8','#dbe6ee']:['#174a2a','#1f5c35'],
+  tree=(x,y,z,i)=>{const h=40,dx=bend*30,top=-h+Math.abs(bend)*13,st=1+Math.abs(bend)*.55,fl=1-Math.abs(bend)*.3,tilt=bend*24;return `<g transform="translate(${x} ${y}) scale(${z})" opacity="${F===1?.45:1}"><g class="${s.wind>=15?'sway':''}" style="--a:${((gale?9:strong?6:2.5)*-s.from).toFixed(1)}deg;animation-delay:-${i*.43}s;animation-duration:${gale?.75:strong?1:1.8}s"><path d="M0 2Q0 ${-h*.62} ${dx} ${top}" fill="none" stroke="#6b4a2f" stroke-width="5" stroke-linecap="round"/><path d="M0 ${-h*.42}Q${bend*6+5} ${-h*.6} ${dx*.75+9} ${top+9}" fill="none" stroke="#6b4a2f" stroke-width="2.500"/><g transform="translate(${dx} ${top}) rotate(${tilt})"><ellipse cx="${bend*9}" cy="-4" rx="${17*st}" ry="${16*fl}" fill="${leaf[0]}"/><ellipse cx="${bend*17-8*(1-Math.abs(bend))}" cy="5" rx="${13*st}" ry="${10*fl}" fill="${leaf[1]}"/><ellipse cx="${bend*24+8*(1-Math.abs(bend))}" cy="-3" rx="${11*st}" ry="${9*fl}" fill="${leaf[1]}"/></g></g></g>`};
+ w.push(tree(112,461,1,0),tree(163,460,.78,1),tree(W-34,449,.9,2),...(far?[tree(W*.42,459,.95,3),tree(W*.78,456,.8,4)]:[]));
+ // road
+ w.push(`<path d="M0 492H${W}V530H0z" fill="${s.white>2?'#8796a8':F===1?'#5b6877':'#36455c'}"/><path d="M0 511H${W}" stroke="#fff" stroke-width="2.500" stroke-dasharray="18 14" opacity="${F===1?.6:1}"/>`);
+ if(s.white>1)w.push(`<path d="M0 492H${W}v4H0z" fill="#fff"/>`);
+ if(N)w.push(`<path transform="scale(${q} 1)" d="M0 420 46 388 96 402 168 350 214 340 262 366 316 356 400 404V530H0z" fill="#061226" opacity=".5"/>`,'<path d="M66 452h6v4h-6z" fill="#ffd75a"/>');
+ if(s.hillfog&&!F)w.push(`<g fill="${N?'#5a6a80':'#e3eaf1'}" transform="scale(${q} 1)"><ellipse cx="190" cy="352" rx="92" ry="15" opacity=".55"/><ellipse cx="236" cy="364" rx="104" ry="13" opacity=".5"/><ellipse cx="318" cy="362" rx="66" ry="12" opacity=".55"/></g>`);
+ // taxi: turns to face a strong wind; keeps to the left-hand side of the road
+ const left=strong&&s.from<0,lamps=N||F||s.heavy||s.snow,tx=W*(left?.5:.565),ty=left?470:456;
+ if(strong)w.push(branch(left?W*.5-62:W-26,left?514:500,gale?.95:.7,-8),gale?branch(left?W-34:44,503,.75,14):'');
+ w.push(`<g transform="translate(${tx} ${ty})"><g class="${gale?'fight hard':strong?'fight':''}" style="--b:${left?1:-1}"><g ${left?'transform="translate(119 0) scale(-1 1)"':''}>`);
+ if(lamps)w.push('<path d="M113 24 230 2V52L113 32z" fill="url(#beam)"/>');
+ w.push('<path d="M4 40V28q0-6 8-8l14-3L40 4q2-2 6-2h28q5 0 8 3l12 13 14 3q7 2 7 9v10z" fill="#ffc91f"/><path d="M34 17 44 7h12v10zM60 7h13l9 10H60z" fill="#0d2444"/><path d="M50-7h18l2 9H48z" fill="#fff"/><path d="M4 30h111" stroke="#0d2444" stroke-width="2"/>',`<path d="M110 22h5v6h-5z" fill="${lamps?'#fffbe0':'#fff'}"/><path d="M4 22h4v6H4z" fill="#d6362b"/>`);
+ if(s.white>1)w.push('<path d="M40 5q2-5 9-4l-1 2h22l-1-2q9-1 13 5-6-2-10-1-16 2-33 0z" fill="#fff"/><path d="M13 20q6-4 13-4l-1 3zM96 18q8 0 13 4l-12-1z" fill="#fff"/><path d="M48-8q11-4 22 0l-1 3H49z" fill="#fff"/>');
+ w.push([27,92].map(x=>`<g transform="translate(${x} 40)"><g class="${strong?'spin':''}"><circle r="9.500" fill="#10182a"/><circle r="4.500" fill="#cfd8e4"/><path d="M0-8V8M-8 0H8" stroke="#5b6779" stroke-width="1.500"/></g></g>`).join(''),`</g><text x="59" y="0" font-size="7" font-weight="900" text-anchor="middle" fill="#0d2444">MM</text></g></g>`);
+ if(F===1)w.push(`<path d="M0 330H${W}V530H0z" fill="url(#mist)"/>`);
+ $('scene').innerHTML=`<defs><linearGradient id="beam"><stop stop-color="#fff3b0" stop-opacity="${N||F?.75:.45}"/><stop offset="1" stop-color="#fff3b0" stop-opacity="0"/></linearGradient><linearGradient id="mist" x2="0" y2="1"><stop stop-color="${N?'#45546a':'#c6cfd8'}" stop-opacity="0"/><stop offset=".45" stop-color="${N?'#45546a':'#ccd5dd'}" stop-opacity=".55"/><stop offset="1" stop-color="${N?'#45546a':'#ccd5dd'}" stop-opacity=".32"/></linearGradient></defs>`+w.join('');
+ weatherFx(s)};
+// Moving weather. Runs at about 30 frames a second, only while the picture is on screen.
+let fx=0,seen=true;const calm=matchMedia('(prefers-reduced-motion:reduce)');
+new IntersectionObserver(e=>{seen=e[0].isIntersecting}).observe($('hero'));
+const puff=document.createElement('canvas');puff.width=puff.height=128;{const c=puff.getContext('2d'),g=c.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.5,'rgba(255,255,255,.45)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,128,128)}
+function weatherFx(s){
+ cancelAnimationFrame(fx);const cv=$('fx'),H=$('hero').offsetHeight,W=$('hero').offsetWidth,r=Math.min(devicePixelRatio||1,2),c=cv.getContext('2d');cv.width=W*r;cv.height=H*r;c.setTransform(r,0,0,r,0,0);
+ const go=-s.from,R=Math.random,wide=Math.min(W/390,2.6),top=H*.5,mk=(n,f)=>Array.from({length:Math.round(n)},f),any=()=>({x:R()*W,y:top+R()*(H-top),z:.6+R()*.6,p:R()*6.3});
+ const ang=Math.min(s.wind*1.95,80)*Math.PI/180,sx=Math.sin(ang)*go,sy=Math.cos(ang);
+ const rain=s.wet?mk((s.heavy?120:52)*wide,any):[],hail=s.hail?mk(46*wide,any):[],snow=s.snow?mk((s.heavy?130:65)*wide,any):[];
+ const leaves=s.wind>=25&&!s.white?mk((s.wind>=39?16:9)*wide,()=>({...any(),c:['#c8792b','#a9572a','#6f9a3a','#d8a13a'][R()*4|0]})):[],gusts=s.wind>=19?mk((s.wind>=39?7:s.wind>=25?5:3)*wide,()=>({...any(),x:R()*W*1.6-W*.3,l:60+R()*80})):[];
+ const mist=s.fogged?mk((s.fogged===1?16:8)*wide,()=>({x:R()*W,y:H*(.3+R()*.75),z:150+R()*220,p:R()})):[];
+ const fade=y=>Math.max(0,Math.min(1,(y-top)/(H*.1)));
+ const wrap=(o,m=30)=>{if(o.x>W+m)o.x-=W+2*m;else if(o.x<-m)o.x+=W+2*m;if(o.y>H+8){o.y-=H-top+8;o.x=R()*W}};
+ const paint=k=>{c.clearRect(0,0,W,H);c.lineCap='round';
+  for(const o of mist){o.x+=go*(.15+s.wind*.02)*k*(1+o.p);if(o.x>W+o.z)o.x=-o.z;if(o.x<-o.z)o.x=W+o.z;const low=o.y>H*.62;c.globalAlpha=(s.night?.1:low?.34:.07)*s.fogged;c.drawImage(puff,o.x-o.z,o.y-o.z*.32,o.z*2,o.z*.64)}
+  c.strokeStyle='#fff';for(const o of gusts){const v=(5+s.wind*.2)*o.z;o.x+=go*v*k;if(go>0?o.x-o.l>W:o.x+o.l<0){o.x=go>0?-20:W+20;o.y=top+R()*(H-top)*.8}
+   c.globalAlpha=.42*fade(o.y);c.lineWidth=1.8;c.beginPath();const a=o.x-go*o.l;c.moveTo(a,o.y);c.bezierCurveTo(a+go*o.l*.35,o.y-6,a+go*o.l*.7,o.y+5,o.x,o.y-1);c.bezierCurveTo(o.x+go*13,o.y-4,o.x+go*11,o.y-15,o.x+go*2,o.y-12);c.stroke()}
+  c.strokeStyle='#dcebfb';c.lineWidth=s.heavy?2:1.6;for(const o of rain){const v=(s.heavy?13:10)*o.z;o.x+=sx*v*k;o.y+=sy*v*k;if(sy<.35)o.y+=.6*k;wrap(o);const L=(s.heavy?19:14)*o.z;c.globalAlpha=.8*fade(o.y)*(s.night?.6:1);c.beginPath();c.moveTo(o.x,o.y);c.lineTo(o.x-sx*L,o.y-sy*L);c.stroke()}
+  c.fillStyle='#fff';for(const o of hail){o.x+=sx*8*o.z*k;o.y+=Math.max(sy,.45)*9*o.z*k;wrap(o);c.globalAlpha=.95*fade(o.y);c.beginPath();c.arc(o.x,o.y,2.1*o.z,0,7);c.fill()}
+  for(const o of snow){o.p+=.04*k;o.x+=(go*s.wind*.09+Math.sin(o.p)*.5)*k;o.y+=(1.1+o.z)*k;wrap(o);c.globalAlpha=.95*fade(o.y);c.beginPath();c.arc(o.x,o.y,2.9*o.z,0,7);c.fill()}
+  for(const o of leaves){o.p+=.16*k;o.x+=go*(2.5+s.wind*.13)*o.z*k;o.y+=(Math.sin(o.p*.6)*1.5+.25)*k;if(o.y<top+20)o.y=top+20;wrap(o);c.save();c.globalAlpha=fade(o.y+30);c.translate(o.x,o.y);c.rotate(o.p);c.fillStyle=o.c;c.beginPath();c.ellipse(0,0,6*o.z,2.8*o.z*Math.abs(Math.cos(o.p*.7))+.8,0,0,7);c.fill();c.restore()}
+  c.globalAlpha=1};
+ paint(1);if(calm.matches||!(rain.length+hail.length+snow.length+leaves.length+gusts.length+mist.length))return;
+ let last=0;const tick=t=>{fx=requestAnimationFrame(tick);if(!seen||t-last<31)return;const k=Math.min((t-last)/33,2);last=t;paint(k)};fx=requestAnimationFrame(tick)}
+const row=(k,v)=>v?`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`:'';
+const more=(d,first)=>{const s=d.sea,h=heads(d),r=rain(d);return `<div class="more">${!first&&h?`<p class="n">${esc(h)}</p>`:''}${first?'':`<p>${esc(d.text)}</p>`}<dl>${row('Wind in mph',d.wind)}${first?'':row('Rain',[r.join(', ').replace(/, $/,'')+'.',d.rainNote].filter(Boolean).join(' '))}${row('Visibility',d.vis)}${first?'':row('Tide heights at Port Erin',(d.tides||[]).map(t=>`${t.high?'High':'Low'} ${t.time}, ${t.m} m`).join('. '))}${s?row('At sea: warnings',s.warn)+row('At sea: wind (Beaufort force)',s.wind)+row('At sea: waves',[s.state,s.temp!=null?`Water ${s.temp}°C.`:''].filter(Boolean).join(' ')):''}</dl></div>`};
+const TI={h:'<path d="M2 15q2.500-3 5 0t5 0 5 0M10 11V2M6 6l4-4 4 4"/>',l:'<path d="M2 15q2.500-3 5 0t5 0 5 0M10 2v9M6 7l4 4 4-4"/>',r:'<path d="M2 16h16M5 13a5 5 0 0 1 10 0M10 6V1M7.500 3.500 10 1l2.500 2.500"/>',s:'<path d="M2 16h16M5 13a5 5 0 0 1 10 0M10 1v5M7.500 3.500 10 6l2.500-2.500"/>'};
+const tide=(d,big)=>{const T=d.tides||[],c=(k,l,v)=>v?`<div><dt><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TI[k]}</svg>${l}</dt><dd>${v}</dd></div>`:'',v=h=>T.filter(t=>t.high===h).map(t=>esc(t.time)+(big?` <i>${t.m} m</i>`:'')).join(big?'<br>':' &nbsp;');
+ return `<dl class="tide">${c('h','High tide',v(true))}${c('l','Low tide',v(false))}${c('r','Sunrise',esc(d.rise))}${c('s','Sunset',esc(d.set))}</dl>`};
+const tip=t=>{$('tip').hidden=!t;$('tip').firstElementChild.textContent=t||''};
+const clock=s=>{const[h,m]=s.slice(11,16).split(':');return `${+h%12||12}:${m}${+h<12?'am':'pm'}`};
+let shown='',cur,rw=0;addEventListener('resize',()=>{if(cur&&innerWidth!==rw){rw=innerWidth;scene(cur)}});document.fonts?.ready.then(()=>cur&&scene(cur));
+function draw(f,mode){
+ const T=mode==='snap'?f.days[0].date:today(),days=f.days.filter(d=>d.date>=T);
+ if(!days.length)return false;
+ const sig=JSON.stringify([f,mode,T,isNight(days[0])]);if(sig===shown)return true;shown=sig;
+ const d=days[0],off=gap(d.date,T),name=x=>{const g=gap(x.date,T);return g===0?'Today':g===1?'Tomorrow':fmt(x.date,{weekday:'long'})};
+ const fl=feels(d.max,d.mph),g=gust(d),r=rain(d),n=mode==='saved'?null:f.now,h=heads(d);
+ $('day').textContent=`${name(d)}${off>1?'':', '+fmt(d.date,{weekday:'long'})} ${fmt(d.date,{day:'numeric',month:'long'})}`;
+ $('top').innerHTML=`<div class="big"><b>${d.max}°</b><span>Low of ${d.min??'–'}°${fl!=null?`<br>Feels like ${fl}° in the wind`:''}</span></div><h1>${esc(head(d))}</h1>${n?`<p id="now">Airport now: ${n.temp}°${n.cond?', '+esc(n.cond.toLowerCase()):''}${n.mph!=null?`, ${n.mph} mph`:''}</p>`:''}`;
+ cur=d;rw=innerWidth;scene(d);$('heads').hidden=!h;$('heads').firstElementChild.textContent=h;
+ const open=new Set([...document.querySelectorAll('details[open]')].map(e=>e.id));
+ $('body').innerHTML=`<dl class="facts"><div><dt>Rain</dt><dd>${esc(r[0])}<small>${esc([r[1],d.rainNote].filter(Boolean).join('. '))}</small></dd></div><div><dt>Wind</dt><dd>${d.mph??'–'} mph<small>${esc(d.dir)}${g?`, gusts up to ${g}`:''}</small></dd></div></dl>${tide(d,1)}<p class="at">Tide times are for Port Erin and can differ elsewhere on the Island.</p><p class="say">${esc(d.text)}</p><details class="plain" id="d-${d.date}"><summary>Wind, visibility and sea ${off?'':'today'}</summary>${more(d,1)}</details>${days.length>1?'<h2 style="margin-bottom:10px">Coming up</h2>':''}${days.slice(1).map(x=>`<details id="d-${x.date}"><summary>${icon(kind(x))}<div><h3>${name(x)}</h3><p>${esc(head(x))}</p></div><div class="t">${x.max}°<small>low ${x.min??'–'}°</small></div>${tide(x)}</summary>${more(x)}</details>`).join('')}`;
+ open.forEach(i=>{const e=$(i);if(e)e.open=true});
+ const id=f.issued.slice(0,10);
+ $('src').textContent=`Forecast by the Ronaldsway Met Office, issued ${clock(f.issued)} on ${fmt(id,{weekday:'long',day:'numeric',month:'long'})}.`;
+ tip(mode==='snap'?`Preview using the real forecast from ${fmt(id,{day:'numeric',month:'long'})}. It doesn’t update yet.`:mode==='saved'?`Can’t get the latest. This forecast is from ${clock(f.issued)} on ${fmt(id,{weekday:'long'})}.`:gap(today(),id)>1?'The Met Office hasn’t updated this forecast since '+fmt(id,{weekday:'long'})+'.':'');
+ return true}
+async function load(){
+ if(SNAP)return draw(SNAP,'snap');
+ try{const r=await fetch('/api/forecast',{signal:AbortSignal.timeout(15000)});if(!r.ok)throw 0;const f=await r.json();if(draw(f,'live')){try{localStorage.setItem(KEY,JSON.stringify(f))}catch{}return}}catch{}
+ let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
+ if(o&&draw(o,'saved'))return;
+ $('top').innerHTML='<h1>Can’t get the forecast</h1><p id="now">Check your connection. It will try again by itself.</p>'}
+load();
+if(parent!==self){ // shown inside a page on islandtaxis.im: tell that page how tall we are
+ const say=()=>parent.postMessage({mmWeatherHeight:Math.ceil(document.querySelector('main').getBoundingClientRect().height)},'*');
+ new ResizeObserver(say).observe(document.querySelector('main'));document.querySelectorAll('a').forEach(a=>{a.target='_blank';a.rel='noopener'})}
+if(!SNAP){setInterval(load,6e5);document.addEventListener('visibilitychange',()=>document.hidden||load());addEventListener('online',load);
+ navigator.serviceWorker?.register('/sw.js').catch(()=>{});
+ // ---- Get the app: right steps for the phone, and a way out of Facebook's built-in browser ----
+ const ua=navigator.userAgent,iosP=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),andr=/Android/.test(ua),inapp=/FBAN|FBAV|FB_IAB|FBIOS|Instagram|Messenger|Twitter|Snapchat|TikTok|musical_ly|LinkedInApp|; wv\)/i.test(ua)||(/iPhone|iPod/.test(ua)&&!/Safari\//.test(ua)),fb=/FBAN|FBAV|FB_IAB|FBIOS|Messenger/i.test(ua)?'Facebook':/Instagram/i.test(ua)?'Instagram':'this app';
+ const installed=matchMedia('(display-mode:standalone)').matches||navigator.standalone===true,LINK='https://weather.islandtaxis.im/get',how=$('how'),steps=$('steps');
+ const ic=d=>`<span class="k"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg></span>`,SH=ic('<path d="M10 12V2M6.500 5 10 1.800 13.500 5M6 8H4v10h12V8h-2"/>'),H3=ic('<g fill="currentColor" stroke="none"><circle cx="4" cy="10" r="1.700"/><circle cx="10" cy="10" r="1.700"/><circle cx="16" cy="10" r="1.700"/></g>'),V3=ic('<g fill="currentColor" stroke="none"><circle cx="10" cy="4" r="1.700"/><circle cx="10" cy="10" r="1.700"/><circle cx="10" cy="16" r="1.700"/></g>'),MN=ic('<path d="M3 5h14M3 10h14M3 15h14"/>');
+ const copy='<button class="alt" id="copy">Copy the link</button>',li=(t,s)=>`<li><div>${t}${s?`<small>${s}</small>`:''}</div></li>`;
+ let ask=null,done=false,pick=iosP?'ios':andr?'android':'';
+ const show=()=>{
+  $('tabs').hidden=iosP||andr;
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===pick));
+  const here=iosP||andr;let h='';
+  if(done)h='<p class="note"><b>Done.</b> Look for the yellow MM taxi sign on your phone’s Home Screen or with your other apps.</p>';
+  else if(!here&&!pick)h=$('qrt').innerHTML+'<p class="mid">Point your phone’s camera at this square, or type <b>weather.islandtaxis.im</b> into your phone.</p>';
+  else if(pick==='android'){
+   if(here&&inapp)h=`<p class="note">You’re looking at this inside ${fb}, which can’t add apps. Tap the button to open it in Chrome.</p><a class="go" href="intent://weather.islandtaxis.im/get#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent('https://weather.islandtaxis.im/')};end">Open in Chrome</a><p class="note">Nothing happened? Tap ${V3} at the top of the screen, then <b>Open in external browser</b>.</p>`;
+   else if(here&&ask)h='<button class="go" id="inst">Install the app</button><p class="note">Your phone will ask you to confirm. Tap <b>Install</b>.</p>';
+   else if(/SamsungBrowser/.test(ua))h=`<ol>${li(`Tap ${MN} at the bottom right.`)}${li('Tap <b>Add page to</b> or <b>Add to</b>.')}${li('Tap <b>Home screen</b>, then <b>Add</b>.')}</ol>`;
+   else h=`<ol>${here?'':li('Open <b>weather.islandtaxis.im</b> in Chrome.')}${li(`Tap ${V3} at the top right.`)}${li('Tap <b>Add to Home screen</b>.','On some phones it says Install app.')}${li('Tap <b>Install</b>.')}</ol>`}
+  else if(pick==='ios'){
+   if(here&&inapp)h=`<p class="note">You’re looking at this inside ${fb}, which can’t add apps. Open it in Safari first.</p><a class="go" href="x-safari-${LINK}">Open in Safari</a><p class="note"><b>Nothing happened?</b> Copy the link, open Safari, then paste it into the address bar.</p>${copy}`;
+   else if(/CriOS/.test(ua))h=`<ol>${li(`Tap ${SH} at the top right, in the address bar.`)}${li('Scroll down and tap <b>Add to Home Screen</b>.')}${li('Tap <b>Add</b>.')}</ol>`;
+   else h=`<ol>${here?'':li('Open <b>weather.islandtaxis.im</b> in Safari.')}${li(`Tap Share ${SH}`,`Can’t see it? Tap ${H3} at the bottom of the screen first, then <b>Share</b>.`)}${li('Scroll down and tap <b>Add to Home Screen</b>.')}${li('Tap <b>Add</b> at the top.')}</ol>`}
+  steps.innerHTML=h;
+  $('inst')&&($('inst').onclick=async()=>{const a=ask;ask=null;try{a.prompt();const c=await a.userChoice;done=c.outcome==='accepted'}catch{}show()});
+  $('copy')&&($('copy').onclick=async e=>{let ok=false;try{await navigator.clipboard.writeText(LINK);ok=true}catch{const t=document.createElement('textarea');t.value=LINK;how.append(t);t.select();try{ok=document.execCommand('copy')}catch{}t.remove()}e.target.textContent=ok?'Copied. Now open Safari and paste it.':'weather.islandtaxis.im'})};
+ const openHow=()=>{show();how.open||how.showModal()};
+ $('tabs').onclick=e=>{const p=e.target.dataset.p;if(p){pick=pick===p&&!iosP&&!andr?'':p;show()}};
+ $('shut').onclick=()=>how.close();how.onclick=e=>{if(e.target===how)how.close()};how.onclose=()=>{if(location.pathname==='/get')history.replaceState(null,'','/')};
+ for(const i of['get1','get2']){$(i).hidden=installed||parent!==self;$(i).onclick=openHow}
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;if(how.open)show()});addEventListener('appinstalled',()=>{done=true;$('get1').hidden=$('get2').hidden=true;if(how.open)show()});
+ if(location.pathname==='/get'&&!installed&&parent===self)openHow();
+ }
+}
+</script></body></html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Meter Mann Flights: Isle of Man arrivals and departures</title>
+<meta name="description" content="Live Isle of Man flight times for taxi drivers and anyone meeting a plane. Free.">
+<meta name="theme-color" content="#0d2444"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="canonical" href="https://flights.islandtaxis.im/"><meta property="og:type" content="website"><meta property="og:url" content="https://flights.islandtaxis.im/"><meta property="og:title" content="The Meter Mann Flights: Isle of Man"><meta property="og:description" content="Live Isle of Man arrivals and departures on one page. Free."><meta property="og:image" content="https://flights.islandtaxis.im/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:Overpass;src:url(/overpass.woff2) format('woff2');font-weight:100 900;font-display:swap}
+:root{color-scheme:light dark;--navy:#0d2444;--y:#ffc91f;--bg:#fff;--ink:#10233f;--soft:#4b5d75;--line:#d9e0e9;--card:#f2f5f9;--late:#8a4b00;--ok:#17653a;--bad:#b3151b}
+@media(prefers-color-scheme:dark){:root{--bg:#0b182b;--ink:#f1f5fa;--soft:#a9b8cb;--line:#24374f;--card:#13253e;--late:#ffc35c;--ok:#7fd8a0;--bad:#ff9a94}}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+body{font:17px/1.4 Overpass,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}
+.w{max-width:680px;margin:auto;padding-inline:18px}
+.hero{position:relative;overflow:hidden;color:#fff;background:linear-gradient(#12315c,#3b74b8);padding-top:env(safe-area-inset-top)}
+.hero .w{position:relative;z-index:1;padding-block:14px 158px;min-height:330px}
+.hero>svg{position:absolute;inset:auto 0 0;width:100%;height:190px}
+header{display:flex;align-items:center;gap:10px;font-weight:700}header svg{width:52px;height:34px;flex:none}
+.k{font-weight:600;margin-top:18px}.big{font-size:84px;line-height:1.02;font-weight:800;letter-spacing:-.03em}.big.ld{font-size:56px;line-height:86px}
+h1{font-size:31px;line-height:1.12;font-weight:800;text-wrap:balance}.s{margin-top:4px;font-weight:500}
+.plane{position:absolute;right:16px;top:98px;width:min(200px,calc(100vw - 262px));animation:in 2.6s cubic-bezier(.2,.7,.3,1) both}@keyframes in{from{transform:translate(-55%,-60%);opacity:0}}
+@media(prefers-reduced-motion:reduce){.plane{animation:none}}
+.band{font-weight:700}.band p{padding-block:12px}#say{background:var(--y);color:#10233f}#canc{background:#a81319;color:#fff}#warn{background:var(--navy);color:#fff}#warn a{color:#fff}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:8px;padding-top:12px}.tabs button{flex:1;min-height:48px;font:700 17px Overpass,sans-serif;border:2px solid var(--line);border-radius:10px;background:none;color:var(--ink);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}@media(prefers-color-scheme:dark){.tabs button[aria-pressed=true]{background:var(--y);border-color:var(--y);color:#10233f}}
+.up{display:flex;justify-content:space-between;align-items:center;font-size:15px;color:var(--soft)}
+.up button,.link{font:600 15px Overpass,sans-serif;background:none;border:0;color:var(--ink);text-decoration:underline;min-height:44px;cursor:pointer;padding:0 2px}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #4b93e6;outline-offset:2px}
+ul{list-style:none;padding:0}li{display:grid;grid-template-columns:86px 1fr auto;gap:2px 12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
+.t{font-size:27px;font-weight:800;line-height:1.1}.t s{display:block;font-size:15px;font-weight:500;color:var(--soft)}
+.p{font-size:18px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}.p small{display:block;font-size:15px;font-weight:500;color:var(--soft)}
+.st{font-weight:700;text-align:right;max-width:128px;font-size:16px;line-height:1.25}
+.late .st,.late .t b{color:var(--late)}.ontime .st,.early .st,.approach .st{color:var(--ok)}.landed .st,.departed .st{color:var(--soft)}
+.cancelled .st,.diverted .st{color:var(--bad)}.cancelled .t b{text-decoration:line-through;color:var(--soft)}.t b{font-weight:800}
+details{margin-top:4px}summary{cursor:pointer;font-weight:700;padding:14px 0;min-height:48px}
+.day{font-size:18px;line-height:1.25;font-weight:800;padding:26px 0 8px;border-bottom:1px solid var(--line)}.ontime.tom .st{color:var(--soft)}
+.none{padding:22px 0;color:var(--soft)}
+footer{margin-top:22px;padding-block:22px calc(28px + env(safe-area-inset-bottom));background:var(--card);font-size:15px;color:var(--soft)}footer p{margin-top:12px}footer a{color:var(--ink)}footer h2{font-size:18px;color:var(--ink)}
+#get{width:100%;min-height:50px;font:700 17px Overpass,sans-serif;background:var(--y);color:#10233f;border:0;border-radius:10px;margin-bottom:14px;cursor:pointer}
+.more a{display:flex;align-items:center;min-height:46px;font-weight:600;font-size:16px;border-bottom:1px solid var(--line)}
+@media(max-width:350px){li{grid-template-columns:74px 1fr}.st{grid-column:2;text-align:left;max-width:none}}
+</style></head><body><main>
+<div class="hero"><svg viewBox="0 0 800 190" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<path d="M0 104 110 78 230 92 380 58 470 52 590 74 700 64 800 84V190H0z" fill="#3a6b68"/><path d="M0 126Q200 96 400 118T800 104V190H0z" fill="#2f7a4d"/><path d="M0 146Q260 130 520 142T800 136V190H0z" fill="#3f934f"/>
+<path d="M0 156h800v34H0z" fill="#38465c"/><path d="M0 173h800" stroke="#fff" stroke-width="3" stroke-dasharray="26 20"/>
+<g transform="translate(336 121)"><path d="M46 0h26l3 10H43z" fill="#fff"/><text x="59" y="8.6" text-anchor="middle" font-size="8" font-weight="900" fill="#0d2444" font-family="Overpass,sans-serif">MM</text><path d="M4 28 24 25 38 10H80L98 25 118 29Q122 30 122 36V46H0V34Q0 29 4 28z" fill="#ffc91f"/><path d="M42 14H57V25H31zM61 14H78L91 25H61z" fill="#12284a"/><path d="M0 35h122" stroke="#12284a" stroke-width="2"/><g fill="#12284a"><circle cx="25" cy="46" r="10"/><circle cx="97" cy="46" r="10"/></g><g fill="#c9d3e0"><circle cx="25" cy="46" r="4.5"/><circle cx="97" cy="46" r="4.5"/></g></g></svg>
+<div class="w"><svg class="plane" viewBox="-84 -38 160 72" aria-hidden="true"><g transform="rotate(5)"><path d="M-58 -4C-66 -8 -76 -27 -80 -30L-68 -30 -46 -9z" fill="#ffc91f"/><path d="M-64 -5C-52 -12 42 -12 56 -8 70 -4 74 1 66 4 54 9 -34 9 -50 5 -60 3 -66 0 -64 -5z" fill="#fff"/><path d="M-2 2 -30 24 -18 24 22 3z" fill="#c3d2e6"/><path d="M-4 9h16v6h-16z" fill="#0d2444"/><path d="M50 -7 62 -3H51z" fill="#0d2444"/><path d="M-44 -3H42" stroke="#0d2444" stroke-width="3" stroke-dasharray="3 6"/></g></svg><header><svg viewBox="0 0 52 34" aria-hidden="true"><path d="M8 3h36l6 23H2z" fill="#ffc91f"/><path d="M0 26h52v5H0z" fill="#fff"/><text x="26" y="21.5" text-anchor="middle" font-size="16" font-weight="900" fill="#0d2444" font-family="Overpass,sans-serif">MM</text></svg><span>The Meter Mann Flights</span></header>
+<div id="top"><p class="k">Isle of Man arrivals</p><h1>Getting live flight times</h1></div></div></div>
+<div id="say" class="band" hidden><p class="w"></p></div><div id="canc" class="band" role="status" hidden><p class="w"></p></div><div id="warn" class="band" role="status" hidden><p class="w"></p></div>
+<div class="bar"><div class="w"><div class="tabs"><button id="ta" aria-pressed="true">Arrivals</button><button id="td" aria-pressed="false">Departures</button></div>
+<div class="up"><span id="up">Loading</span><button id="re">Refresh</button></div></div></div>
+<div class="w"><a class="mmad" id="mmad" data-turn="30000" target="_blank" rel="noopener sponsored" hidden></a></div>
+<div class="w" id="list"></div>
+<footer><div class="w"><button id="get" hidden>Add to your Home Screen</button><p id="ios" hidden>On iPhone, tap Share, then Add to Home Screen.</p>
+<h2>More from The Meter Mann</h2><div class="more"><a href="https://weather.islandtaxis.im/">Isle of Man weather and tide times</a><a href="https://www.youtube.com/@themetermann">Taximeter guides on YouTube</a><a href="https://www.islandtaxis.im/">Island Taxis</a></div>
+<p>Times can change quickly. Check with your airline before you travel.</p>
+<p>Flight information comes from the public Isle of Man Airport website. This app is independent. It isn’t made, endorsed by or connected with the airport or the Isle of Man Government.</p>
+<p>No sign-up. The sponsor banner counts views and taps, and doesn’t collect anything about you. © 2026 Island Taxis Limited.</p></div></footer></main>
+<!-- Sponsor banner. Shows Meter Mann advertisers from the shared advert system (local-apps-ads). Island Taxis takes a turn too. Keep this block when updating the app. -->
+<style>
+.mmad{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;min-height:64px;padding:8px 12px 8px 8px;border-radius:10px;border:2px solid #ffc91f;background:#fff;color:#10233f!important;text-decoration:none!important;margin:14px 0;line-height:1.25}
+.mmad[hidden]{display:none!important}.mmad img{display:block;width:104px;height:48px;object-fit:contain;background:#fff;border-radius:6px;padding:2px;box-sizing:border-box}
+.mmad b{display:block;font-size:16px;font-weight:700}.mmad span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:14px}.mmad i{align-self:start;font-style:normal;font-size:12px}
+</style>
+<script>
+{
+ const U='https://local-apps-ads.iomtaxis.workers.dev',el=document.getElementById('mmad'),turnMs=+el.dataset.turn||0,seen=new Set();
+ const HOUSE={id:'',advertiser:'Island Taxis',text:'Local taxis, and Digitax taximeters supplied and fitted',link:'https://www.islandtaxis.im/',image:'data:image/webp;base64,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'};
+ const withHouse=l=>l.some(a=>/island taxis|digitax/i.test(a.advertiser||''))?l:[...l,HOUSE];
+ let list=[],n=0,q=[],timer;
+ const keep=l=>Array.isArray(l)?l.filter(a=>a&&a.id&&/^https:\/\//.test(a.link||'')&&/^https:\/\//.test(a.image||'')):[];
+ const send=()=>{if(!q.length)return;const events=q.splice(0);fetch(U+'/events',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({app:'metermann',events}),keepalive:true}).catch(()=>{q.unshift(...events.slice(-50))})};
+ const count=(ad,kind)=>{if(!ad)return;q.push({ad,kind,at:new Date().toISOString()});clearTimeout(timer);timer=setTimeout(send,kind==='tap'?0:4000)};
+ const onScreen=()=>{if(el.hidden||document.hidden)return;const r=el.getBoundingClientRect(),id=el.dataset.ad;if(r.top<innerHeight&&r.bottom>0&&!seen.has(id)){seen.add(id);count(id,'view')}};
+ const show=()=>{const a=list.length?list[n++%list.length]:null;el.hidden=!a;if(!a)return;
+  const im=document.createElement('img'),d=document.createElement('div'),b=document.createElement('b'),s=document.createElement('span'),i=document.createElement('i');
+  im.alt='';im.onerror=()=>{im.style.display='none'};im.src=a.image;b.textContent=a.advertiser||a.headline||'';s.textContent=a.text||a.headline||'';i.textContent='Sponsor';d.append(b,s);
+  el.replaceChildren(im,d,i);el.href=a.link;el.dataset.ad=a.id;new IntersectionObserver((e,o)=>{if(e.some(x=>x.isIntersecting)){o.disconnect();onScreen()}},{threshold:.5}).observe(el)};
+ const load=()=>fetch(U+'/ads?app=metermann',{signal:AbortSignal.timeout?.(8000)}).then(r=>r.ok?r.json():Promise.reject()).then(l=>{l=keep(l);try{localStorage.setItem('mm_ads',JSON.stringify(l))}catch{}const same=JSON.stringify(withHouse(l))===JSON.stringify(list);list=withHouse(l);if(!same){n=Math.floor(Math.random()*list.length);show()}}).catch(()=>{});
+ try{list=keep(JSON.parse(localStorage.getItem('mm_ads')||'[]'))}catch{}
+ list=withHouse(list);n=Math.floor(Math.random()*list.length);show();load();
+ el.addEventListener('click',()=>count(el.dataset.ad,'tap'));
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)send();else{if(list.length>1)show();load()}});
+ if(turnMs)setInterval(()=>{if(!document.hidden&&list.length>1)show()},turnMs);
+}
+</script>
+
+<script>
+const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),TZ='Europe/Isle_of_Man';
+const day=d=>new Intl.DateTimeFormat('en-CA',{timeZone:TZ}).format(d),clock=d=>new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(d);
+const M=t=>+t.slice(0,2)*60+ +t.slice(3),late=n=>n>=60?Math.floor(n/60)+' hr'+(n%60?' '+n%60+' min':''):n+' min';
+let D=null,tab='a',net=true,open=false;
+try{D=JSON.parse(localStorage.getItem('mmf')||'null')}catch{}
+// The airport's list carries on into the next morning with no dates. A time that jumps back starts a new day;
+// then pick the start day that best fits what has landed and what hasn't. t = airport's clock, in minutes.
+function dated(l,t){let r=0;const g=l.map((f,i)=>i&&M(l[i-1].sched)-M(f.sched)>60?++r:r);
+ const bad=k=>l.reduce((n,f,i)=>{const at=M(f.sched)+(f.diff||0)+(k+g[i])*1440;return n+(/landed|departed/.test(f.state)?at>t+60:f.state=='ontime'&&at<t-360)},0);
+ const k=[0,-1,1].reduce((a,b)=>bad(b)<bad(a)?b:a);
+ return l.map((f,i)=>({...f,d:k+g[i],at:M(f.sched)+(f.diff||0)+(k+g[i])*1440}))}
+const HOLD=30; // landed flights stay in the main list this many minutes
+function word(f,now){const over=now-f.at;switch(f.state){
+ case'late':return f.diff?late(f.diff)+' late':'Delayed';case'early':return -f.diff+' min early';
+ case'approach':return'Final approach';case'landed':return'Landed';case'departed':return'Departed';case'cancelled':return'Cancelled';case'diverted':return'Diverted';
+ case'ontime':return f.tom?'Scheduled':over>=5?'Due now':'On time';default:return f.raw||'No update'}}
+function draw(){
+ if(!D||!D.arrivals){$('top').innerHTML='<p class="k">Isle of Man arrivals</p><h1>'+(net?'Getting live flight times':'Live times aren’t available right now')+'</h1>';$('up').textContent=net?'Loading':'Not updated';
+  $('list').innerHTML=net?'':'<p class="none">Try again in a minute, or ring the airport on <a href="tel:+441624821600">01624 821600</a>.</p>';return}
+ const d=new Date(),src=new Date(D.updated||D.fetched),base=day(src),gap=Math.round((Date.parse(day(d))-Date.parse(base))/864e5),now=M(clock(d))+gap*1440;
+ const prep=l=>dated(l,M(clock(src))).map(f=>({...f,tom:f.d>gap})).sort((x,y)=>x.d-y.d||x.at-y.at||M(x.sched)-M(y.sched));
+ const A=prep(D.arrivals),P=prep(D.departures),L=tab=='a'?A:P,done=f=>f.state=='landed'||f.state=='departed';
+ const next=A.find(f=>f.state=='approach')||A.find(f=>!done(f)&&!/cancelled|diverted/.test(f.state)),recent=f=>f.d>=gap||now-f.at<180,off=A.filter(f=>f.state=='cancelled'&&recent(f)),div=A.filter(f=>f.state=='diverted'&&recent(f));
+ const old=(Date.now()-Date.parse(D.fetched))/6e4>5,stale=gap>0&&![...A,...P].some(f=>f.d>=gap);
+ $('top').innerHTML=next&&!stale?`<p class="k">${next.state=='approach'?'On final approach':next.tom?'First plane tomorrow':'Next to land'}</p><p class="big${next.state=='approach'?' ld':''}">${next.state=='approach'?'Landing':E(next.time||next.sched)}</p><h1>${E(next.place)}</h1><p class="s">${E(next.no)}, ${E(next.airline)}${next.diff||next.state=='approach'?`. Was due ${E(next.sched)}`:''}</p>`
+  :`<p class="k">Isle of Man arrivals</p><h1>${stale?'Waiting for today’s flights':A.length?'No more flights due in today':'No arrivals listed'}</h1>`;
+ $('say').hidden=!next||stale;if(next)$('say').firstChild.textContent=next.tom?'No more flights due in today':({late:next.diff?late(next.diff)+' late':'Delayed, no new time yet',early:-next.diff+' min early'})[next.state]||(word(next,now)=='Due now'?'Due now, not shown as landed yet':word(next,now));
+ const n=[...off.map(f=>`Cancelled: ${f.no} from ${f.place}, due ${f.sched}${f.tom?' tomorrow':''}`),...div.map(f=>`Diverted: ${f.no} from ${f.place}, due ${f.sched}${f.tom?' tomorrow':''}`)];
+ $('canc').hidden=!n.length;$('canc').firstChild.innerHTML=n.map(E).join('<br>');
+ const w=!net||D.problem?'Can’t get new times right now. These are from '+clock(new Date(D.fetched))+'.':old?'These times are from '+clock(new Date(D.fetched))+'. Checking again.':stale?'The airport hasn’t posted today’s flights yet. This is the list for '+new Intl.DateTimeFormat('en-GB',{timeZone:TZ,weekday:'long',day:'numeric',month:'long'}).format(src)+'.':'';
+ $('warn').hidden=!w;$('warn').firstChild.textContent=w;
+ $('up').textContent='Airport updated '+clock(src);
+ const row=f=>`<li class="${f.state}${f.tom?' tom':''}"><div class="t"><b>${E(done(f)||f.state=='late'||f.state=='early'?f.time||f.sched:f.sched)}</b>${f.diff&&!done(f)?`<s><span class="v">${E(f.sched)}</span></s>`:''}</div><div class="p">${E(f.place)}<small>${E(f.no)}, ${E(f.airline)}</small></div><div class="st">${E(word(f,now))}${done(f)&&f.diff>=10?`<br><span>${late(f.diff)} late</span>`:''}</div></li>`;
+ const past=L.filter(f=>(done(f)&&now-f.at>HOLD)||(f.state=='cancelled'&&now-f.at>60)),live=L.filter(f=>!past.includes(f)&&!f.tom),tom=L.filter(f=>f.tom&&!past.includes(f));
+ $('list').innerHTML=(live.length?`<ul>${live.map(row).join('')}</ul>`:`<p class="none">No more ${tab=='a'?'arrivals':'departures'} listed today.</p>`)+(tom.length?`<h2 class="day">Tomorrow, ${new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long'}).format(Date.parse(day(d))+864e5)}</h2><ul>${tom.map(row).join('')}</ul>`:'')+(past.length?`<details${open?' open':''}><summary>${past.some(f=>f.d<gap)?'Earlier':'Earlier today'} (${past.length})</summary><ul>${past.reverse().map(row).join('')}</ul></details>`:'');
+ const q=$('list').querySelector('details');if(q)q.ontoggle=()=>open=q.open;
+ $('ta').setAttribute('aria-pressed',tab=='a');$('td').setAttribute('aria-pressed',tab=='d')}
+let going=false;
+async function get(){if(going)return;going=true;$('re').textContent='Checking';
+ try{const r=await fetch('/api/flights',{cache:'no-store'}),j=await r.json();if(!j.arrivals)throw 0;D=j;net=true;try{localStorage.setItem('mmf',JSON.stringify(j))}catch{}}catch{net=false}
+ going=false;$('re').textContent='Refresh';draw()}
+$('ta').onclick=()=>{tab='a';open=false;draw()};$('td').onclick=()=>{tab='d';open=false;draw()};$('re').onclick=get;
+draw();get();setInterval(()=>document.hidden?0:get(),6e4);addEventListener('visibilitychange',()=>document.hidden||get());addEventListener('online',get);
+let ask;addEventListener('beforeinstallprompt',e=>{e.preventDefault();if(parent!==self)return;ask=e;$('get').hidden=false});$('get').onclick=async()=>{ask.prompt();await ask.userChoice;$('get').hidden=true};addEventListener('appinstalled',()=>$('get').hidden=true);
+if(/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone&&parent===self)$('ios').hidden=false;
+if(parent!==self){const m=document.querySelector('main'),say=()=>parent.postMessage({mmFlightsHeight:Math.ceil(m.getBoundingClientRect().height)},'*');new ResizeObserver(say).observe(m);document.querySelectorAll('footer a').forEach(a=>{a.target='_blank';a.rel='noopener'})}
+if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+</script></body></html>

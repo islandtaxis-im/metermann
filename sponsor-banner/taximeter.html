@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Meter Mann Taximeter: free test app</title>
+<meta name="description" content="A free GPS taximeter app from The Meter Mann on the Isle of Man. Run it beside a real meter and see how close it gets. Estimates only.">
+<meta name="theme-color" content="#0e1c3a">
+<meta property="og:title" content="The Meter Mann Taximeter">
+<meta property="og:description" content="Can a phone match a real taximeter? Try the free app and see.">
+<meta property="og:image" content="https://metermann-taximeter.pages.dev/icon-512.png">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{color-scheme:dark;--navy:#0e1c3a;--panel:#18294f;--yellow:#ffc91f;--ink:#f4f6fb;--soft:#b9c4dc;--led:#ff4a36}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--navy);color:var(--ink);font:16px/1.45 system-ui,Roboto,sans-serif}
+main{max-width:520px;margin:auto;padding:14px 16px 40px}
+h1{font-size:20px;margin:0;color:var(--yellow)}h2{font-size:19px;margin:28px 0 8px}
+p{margin:6px 0}.soft{color:var(--soft);font-size:14px}
+.face{background:#050608;border:3px solid #2c3a5c;border-radius:14px;padding:12px 16px;margin:12px 0}
+.top{display:flex;justify-content:space-between;color:var(--led);font-weight:700}
+.fare{font:700 clamp(64px,23vw,112px)/1 ui-monospace,"Roboto Mono",monospace;color:var(--led);text-align:right;letter-spacing:-.04em}
+.figs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.figs div{background:var(--panel);border-radius:10px;padding:8px 10px}.figs b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.figs span{font-size:13px;color:var(--soft)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+button{font:600 17px/1.2 inherit;font-family:inherit;min-height:52px;border:0;border-radius:10px;background:var(--panel);color:var(--ink);padding:8px}
+button:disabled{opacity:.4}button.go{background:var(--yellow);color:#14203c;font-size:21px;min-height:66px}button[aria-pressed=true]{outline:3px solid var(--yellow)}
+:focus-visible{outline:3px solid #fff}
+label{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:8px 0}
+input{font:16px inherit;font-family:inherit;width:110px;min-height:44px;border-radius:8px;border:1px solid #5c6c92;background:#0a1530;color:var(--ink);padding:6px 10px}
+details{margin-top:24px;background:var(--panel);border-radius:10px;padding:4px 14px}summary{min-height:44px;display:flex;align-items:center;font-weight:600}
+.trip{background:var(--panel);border-radius:10px;padding:10px 14px;margin:10px 0}.diff{color:var(--yellow);font-weight:600}
+.brand{display:flex;gap:12px;align-items:center}.sign{width:74px;flex:none}a{color:var(--yellow)}
+.promo{border:2px solid var(--yellow);border-radius:12px;padding:12px 14px;margin:24px 0}.promo a.btn{display:flex;align-items:center;justify-content:center;min-height:52px;background:var(--yellow);color:#14203c;border-radius:10px;font-weight:700;text-decoration:none;margin:10px 0}.promo button{width:100%}button.del{min-height:44px;font-size:14px;color:var(--soft);background:none;border:1px solid #5c6c92;margin-top:6px}
+</style>
+</head>
+<body>
+<main>
+<div class="brand"><svg class="sign" viewBox="0 0 120 64" aria-hidden="true"><rect x="22" y="52" width="76" height="8" rx="3" fill="#dfe5f2"/><path d="M20 52 28 12Q30 6 37 6H83Q90 6 92 12L100 52Z" fill="#ffc91f"/><text x="60" y="41" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="31" fill="#0e1c3a">MM</text></svg><div><h1>The Meter Mann Taximeter</h1><p class="soft">Estimates only. Not an approved taximeter, so don't charge fares from it.</p></div></div>
+<div class="face"><div class="top"><span id="state">FOR HIRE</span><span id="tar">T1</span></div><div class="fare" id="fare">0.00</div><div class="top"><span>Extras</span><span id="ext">0.00</span></div></div>
+<div class="figs"><div><span>Miles</span><b id="mi">0.000</b></div><div><span>Time</span><b id="tm">0:00</b></div><div><span>Speed mph</span><b id="sp">0</b></div></div>
+<p id="gps" role="status">GPS is off. Set it going while parked, not while driving.</p>
+<div class="row"><button id="t1" aria-pressed="true">Tariff 1</button><button id="t2" aria-pressed="false">Tariff 2</button></div>
+<div class="row"><button id="e1">+ 60p extra</button><button id="e2">+ £2 airport</button></div>
+<div class="row"><button class="go" id="main" style="grid-column:1/-1">Turn on GPS</button></div>
+<div class="row"><button id="clear" disabled>Save and clear</button><button id="demo">Run demo</button></div>
+
+<a class="mmad" id="mmad" data-turn="0" target="_blank" rel="noopener sponsored" hidden></a>
+<section class="promo"><b>Can a phone match a real taximeter?</b><p>See it tested, plus how-to guides on meters, wiring and tariffs.</p><a class="btn" href="https://www.youtube.com/@themetermann" target="_blank" rel="noopener">Watch The Meter Mann on YouTube</a><button id="share">Share this free app</button></section>
+<h2>Test results</h2>
+<p class="soft">After each run, type in what the real meter showed. The fare here leaves out extras.</p>
+<div id="log"></div>
+
+<details><summary>Tariff and calibration</summary>
+<p class="soft">Set up for the Isle of Man. Starting fares are April 2026; yards and seconds are from the 2024 table. Change any figure to match your own area.</p>
+<div id="set"></div>
+<button id="reset" style="width:100%;margin:8px 0 14px">Put back the defaults</button>
+</details>
+<details><summary>Put it on your home screen</summary><p><b>Android:</b> open the Chrome menu, then choose Add to Home screen.</p><p><b>iPhone:</b> in Safari tap Share, then Add to Home Screen.</p><p class="soft">It then opens like any other app, even with no signal. GPS still needs a view of the sky.</p></details>
+<details><summary>Privacy and about</summary><p>Your location is used on your phone to measure the trip. The app does not send it to us. Your test results stay on this phone.</p><p>The sponsor banner counts views and taps. It never sees your location, trips or fares.</p><p>Fares are estimates and can be wrong. Use your approved, sealed meter for real fares.</p><p>Made by The Meter Mann, Isle of Man. Questions: <a href="mailto:info@islandtaxis.im">info@islandtaxis.im</a></p><p class="soft">&copy; 2026 Island Taxis Limited</p></details>
+</main>
+<!-- Sponsor banner. Shows Meter Mann advertisers from the shared advert system (local-apps-ads). Island Taxis takes a turn too. Keep this block when updating the app. -->
+<style>
+.mmad{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;min-height:64px;padding:8px 12px 8px 8px;border-radius:10px;border:2px solid #ffc91f;background:#fff;color:#10233f!important;text-decoration:none!important;margin:14px 0;line-height:1.25}
+.mmad[hidden]{display:none!important}.mmad img{display:block;width:104px;height:48px;object-fit:contain;background:#fff;border-radius:6px;padding:2px;box-sizing:border-box}
+.mmad b{display:block;font-size:16px;font-weight:700}.mmad span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:14px}.mmad i{align-self:start;font-style:normal;font-size:12px}
+</style>
+<script>
+{
+ const U='https://local-apps-ads.iomtaxis.workers.dev',el=document.getElementById('mmad'),turnMs=+el.dataset.turn||0,seen=new Set();
+ const HOUSE={id:'',advertiser:'Island Taxis',text:'Local taxis, and Digitax taximeters supplied and fitted',link:'https://www.islandtaxis.im/',image:'data:image/webp;base64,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'};
+ const withHouse=l=>l.some(a=>/island taxis|digitax/i.test(a.advertiser||''))?l:[...l,HOUSE];
+ let list=[],n=0,q=[],timer;
+ const keep=l=>Array.isArray(l)?l.filter(a=>a&&a.id&&/^https:\/\//.test(a.link||'')&&/^https:\/\//.test(a.image||'')):[];
+ const send=()=>{if(!q.length)return;const events=q.splice(0);fetch(U+'/events',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({app:'metermann',events}),keepalive:true}).catch(()=>{q.unshift(...events.slice(-50))})};
+ const count=(ad,kind)=>{if(!ad)return;q.push({ad,kind,at:new Date().toISOString()});clearTimeout(timer);timer=setTimeout(send,kind==='tap'?0:4000)};
+ const onScreen=()=>{if(el.hidden||document.hidden)return;const r=el.getBoundingClientRect(),id=el.dataset.ad;if(r.top<innerHeight&&r.bottom>0&&!seen.has(id)){seen.add(id);count(id,'view')}};
+ const show=()=>{const a=list.length?list[n++%list.length]:null;el.hidden=!a;if(!a)return;
+  const im=document.createElement('img'),d=document.createElement('div'),b=document.createElement('b'),s=document.createElement('span'),i=document.createElement('i');
+  im.alt='';im.onerror=()=>{im.style.display='none'};im.src=a.image;b.textContent=a.advertiser||a.headline||'';s.textContent=a.text||a.headline||'';i.textContent='Sponsor';d.append(b,s);
+  el.replaceChildren(im,d,i);el.href=a.link;el.dataset.ad=a.id;new IntersectionObserver((e,o)=>{if(e.some(x=>x.isIntersecting)){o.disconnect();onScreen()}},{threshold:.5}).observe(el)};
+ const load=()=>fetch(U+'/ads?app=metermann',{signal:AbortSignal.timeout?.(8000)}).then(r=>r.ok?r.json():Promise.reject()).then(l=>{l=keep(l);try{localStorage.setItem('mm_ads',JSON.stringify(l))}catch{}const same=JSON.stringify(withHouse(l))===JSON.stringify(list);list=withHouse(l);if(!same){n=Math.floor(Math.random()*list.length);show()}}).catch(()=>{});
+ try{list=keep(JSON.parse(localStorage.getItem('mm_ads')||'[]'))}catch{}
+ list=withHouse(list);n=Math.floor(Math.random()*list.length);show();load();
+ el.addEventListener('click',()=>count(el.dataset.ad,'tap'));
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)send();else{if(list.length>1)show();load()}});
+ if(turnMs)setInterval(()=>{if(!document.hidden&&list.length>1)show()},turnMs);
+}
+</script>
+<script>
+{
+const M=1609.344,YD=.9144,$=i=>document.getElementById(i);
+const FIELDS=[['a0','T1 start £',4],['a1','T1 first yards',180],['a2','T1 first seconds',60],['a3','T1 step £',.2],['a4','T1 step yards',180],['a5','T1 step seconds',45],['a6','T1 long trip from yards',17640],['a7','T1 long trip step yards',200],
+['b0','T2 start £',4.7],['b1','T2 first yards',170],['b2','T2 first seconds',60],['b3','T2 step £',.3],['b4','T2 step yards',170],['b5','T2 step seconds',30],['b6','T2 long trip from yards',17680],['b7','T2 long trip step yards',200],['x1','Passenger or bag extra £',.6],['x2','Airport extra £',2],['cal','Distance correction %',0]];
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const defs=Object.fromEntries(FIELDS.map(f=>[f[0],f[2]]));
+let S={...defs,...store.get('mm-set',{})},log=store.get('mm-log',[]);
+let T=null,last=null,watch=null,lock=null,demo=null,tariff='a',mph=0,saved=0;
+
+const fresh=t=>({tar:t,first:0,prog:0,steps:0,yds:0,secs:0,p2p:0,gaps:0,extras:0,running:true,demo:false});
+/* One slice of the trip. Each fare step is used up by distance OR time, whichever is
+   quicker, as on a real meter. Slices are split where a band ends. */
+function advance(t,yds,secs){
+  const k=t.tar;t.secs+=secs;
+  let left=1,guard=0;
+  while(left>1e-9&&guard++<100000){
+    const long=t.yds>=S[k+6]-1e-6,first=t.first<1;
+    const dStep=first?S[k+1]:long?S[k+7]:S[k+4],tStep=first?S[k+2]:S[k+5];
+    const rate=Math.max(yds/dStep,secs/tStep);
+    if(rate<=0)break;
+    let f=Math.min(left,(1-(first?t.first:t.prog))/rate);
+    if(!long&&yds>0)f=Math.min(f,Math.max((S[k+6]-t.yds)/yds,1e-9));
+    t.yds+=yds*f;left-=f;
+    if(first){t.first+=rate*f;if(t.first>=1-1e-9){t.first=1;t.steps=1}}
+    else{t.prog+=rate*f;if(t.prog>=1-1e-9){t.prog=0;t.steps++}}
+  }
+}
+const fare=t=>S[t.tar+0]+t.steps*S[t.tar+3];
+const hav=(a,b)=>{const r=Math.PI/180,x=Math.sin((b.la-a.la)*r/2)**2+Math.cos(a.la*r)*Math.cos(b.la*r)*Math.sin((b.lo-a.lo)*r/2)**2;return 12742000*Math.asin(Math.sqrt(x))};
+
+function onFix(p){
+  const c=p.coords,now=Date.now();
+  if(c.accuracy>40){$('gps').textContent=`Weak GPS signal, give or take ${Math.round(c.accuracy)} m. Waiting for better.`;return}
+  const f={la:c.latitude,lo:c.longitude,v:c.speed>=0&&c.speed!==null?c.speed:null,t:now,acc:c.accuracy};
+  if(last){
+    const dt=(now-last.t)/1000,d=hav(last,f);
+    if(dt<.2)return;
+    if(f.v===null)f.calc=d<Math.max(3,f.acc*.5)&&dt<4?0:d/dt;
+    const v=f.v??f.calc,ok=v<.7?0:v,lv=last.used??0;
+    f.used=ok;mph=ok*3600/M;
+    let m;
+    if(dt>5){m=d>f.acc+last.acc?d:0;if(T?.running&&!T.demo)T.gaps++}
+    else if(f.v!==null)m=(lv+ok)/2*dt;
+    else if(ok===0&&dt<4){f.la=last.la;f.lo=last.lo;m=0;f.used=0}
+    else m=d;
+    if(T?.running&&!T.demo){advance(T,m*(1+S.cal/100)/YD,dt);T.p2p+=d}
+  }else f.used=f.v??0;
+  last=f;
+  $('gps').textContent=`GPS good, give or take ${Math.round(c.accuracy)} m.`+(f.v===null?' This phone gives no speed reading, so accuracy will be lower.':'');
+  draw();
+}
+function onErr(e){
+  if(e.code===1){navigator.geolocation.clearWatch(watch);watch=null;$('gps').textContent='Location is blocked. GPS needs the web version and location allowed. The demo still works.'}
+  else $('gps').textContent='No GPS signal yet. Move somewhere with a clear view of the sky.';
+  draw();
+}
+async function awake(){try{lock=await navigator.wakeLock.request('screen')}catch{}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&watch!==null)awake()});
+
+$('main').onclick=()=>{
+  if(!T&&watch===null){
+    if(!navigator.geolocation){$('gps').textContent='This browser has no GPS access.';return}
+    $('gps').textContent='Looking for GPS...';last=null;
+    watch=navigator.geolocation.watchPosition(onFix,onErr,{enableHighAccuracy:true,maximumAge:0,timeout:20000});awake();
+  }else if(!T){if(last)last.t=Date.now();T=fresh(tariff)}
+  else{if(!T.running&&last)last.t=Date.now();T.running=!T.running}
+  draw();
+};
+$('demo').onclick=()=>{
+  if(demo){clearInterval(demo);demo=null;T.running=false;draw();return}
+  T=fresh(tariff);T.demo=true;let s=0;
+  demo=setInterval(()=>{
+    if(T.running)for(let i=0;i<5;i++){s++;const q=s%120,v=q<15?q*.9:q<80?13.4:q<95?(95-q)*.9:0;mph=v*3600/M;advance(T,v/YD,1);T.p2p+=v}
+    draw()},250);
+  draw();
+};
+$('clear').onclick=()=>{
+  if(demo){clearInterval(demo);demo=null}
+  if(T&&!T.demo){log.unshift({id:Date.now(),tar:T.tar==='a'?1:2,mi:T.yds/1760,secs:Math.round(T.secs),fare:fare(T),p2p:T.p2p/M,gaps:T.gaps,rm:'',rf:''});log=log.slice(0,50);store.set('mm-log',log);drawLog()}
+  T=null;mph=0;store.set('mm-run',null);draw();
+};
+for(const[b,k]of[['t1','a'],['t2','b']])$(b).onclick=()=>{if(!T)tariff=k;draw()};
+$('e1').onclick=()=>{T.extras+=S.x1;draw()};$('e2').onclick=()=>{T.extras+=S.x2;draw()};
+$('share').onclick=async()=>{const u=location.origin+'/';try{if(navigator.share){await navigator.share({title:'The Meter Mann Taximeter',text:'Free taximeter test app from The Meter Mann',url:u});return}await navigator.clipboard.writeText(u);$('share').textContent='Link copied'}catch(e){if(e.name!=='AbortError')$('share').textContent=u}};
+
+function draw(){
+  $('fare').textContent=T?fare(T).toFixed(2):'0.00';$('ext').textContent=(T?.extras||0).toFixed(2);
+  $('state').textContent=!T?'FOR HIRE':(T.demo?'DEMO ':'')+(T.running?'HIRED':'STOPPED');
+  $('tar').textContent=(T?T.tar:tariff)==='a'?'T1':'T2';
+  $('mi').textContent=((T?.yds||0)/1760).toFixed(3);
+  const s=Math.floor(T?.secs||0);$('tm').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');$('sp').textContent=Math.round(mph);
+  $('t1').setAttribute('aria-pressed',(T?T.tar:tariff)==='a');$('t2').setAttribute('aria-pressed',(T?T.tar:tariff)==='b');
+  $('e1').textContent='+ £'+S.x1.toFixed(2)+' extra';$('e2').textContent='+ £'+S.x2.toFixed(2)+' airport';
+  $('t1').disabled=$('t2').disabled=!!T;$('e1').disabled=$('e2').disabled=!T;
+  $('main').textContent=!T?(watch===null?'Turn on GPS':last?'Hire':'Waiting for GPS...'):T.running?'Stop':'Carry on';
+  $('main').disabled=!T&&watch!==null&&!last;
+  $('clear').disabled=!T||T.running;$('clear').textContent=T?.demo?'Clear demo':'Save and clear';
+  $('demo').disabled=!!T&&!demo;$('demo').textContent=demo?'End demo':'Run demo';
+  if(T&&!T.demo&&Date.now()-saved>3000||T&&!T.running&&!T.demo){saved=Date.now();store.set('mm-run',T)}
+}
+const pc=(a,b)=>{const d=(a-b)/b*100;return(d>=0?'+':'')+d.toFixed(2)+'%'};
+function diff(r){const o=[];if(+r.rm>0)o.push('Distance '+pc(r.mi,+r.rm));if(+r.rf>0)o.push('fare '+(r.fare-r.rf<0?'-':'+')+'£'+Math.abs(r.fare-r.rf).toFixed(2));return o.length?'App against real meter: '+o.join(', '):''}
+function drawLog(){
+  $('log').replaceChildren(...(log.length?log:[null]).map(r=>{
+    const d=document.createElement('div');d.className='trip';
+    if(!r){d.textContent='No test runs yet.';return d}
+    const h=document.createElement('p');h.textContent=`${new Date(r.id).toLocaleString('en-GB',{dateStyle:'short',timeStyle:'short'})}, T${r.tar}: ${r.mi.toFixed(3)} miles, £${r.fare.toFixed(2)}`;
+    const n=document.createElement('p');n.className='soft';n.textContent=`Dot-to-dot GPS distance ${r.p2p.toFixed(3)} miles. Signal gaps: ${r.gaps}.`;
+    const x=document.createElement('p');x.className='diff';x.textContent=diff(r);d.append(h,n);
+    for(const[k,l]of[['rm','Real meter miles'],['rf','Real meter fare £']]){const w=document.createElement('label'),i=document.createElement('input');w.textContent=l;i.type='number';i.inputMode='decimal';i.step='any';i.value=r[k];i.oninput=()=>{r[k]=i.value;x.textContent=diff(r);store.set('mm-log',log)};w.append(i);d.append(w)}
+    const b=document.createElement('button');b.className='del';b.textContent='Delete this run';b.onclick=()=>{if(b.dataset.ok){log=log.filter(z=>z!==r);store.set('mm-log',log);drawLog()}else{b.dataset.ok=1;b.textContent='Tap again to delete'}};d.append(x,b);return d}));
+}
+function drawSet(){$('set').replaceChildren(...FIELDS.map(([k,l])=>{const w=document.createElement('label'),i=document.createElement('input');w.textContent=l;i.type='number';i.step='any';i.inputMode=k==='cal'?'text':'decimal';i.value=S[k];i.onchange=()=>{const v=parseFloat(i.value);if(isFinite(v)&&(k==='cal'?Math.abs(v)<20:v>0)){S[k]=v;store.set('mm-set',S)}else i.value=S[k];draw()};w.append(i);return w}))}
+$('reset').onclick=()=>{S={...defs};store.set('mm-set',S);drawSet();draw()};
+const old=store.get('mm-run',null);if(old){T=old;T.running=false;tariff=T.tar;$('gps').textContent='Your last run was recovered. Save and clear it before a new one.'}
+drawSet();drawLog();draw();
+window.meterTest={fresh,advance,fare};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
